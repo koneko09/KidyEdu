@@ -1,0 +1,36 @@
+import axiosClient from "@/api/api-client";
+
+export interface AuthTokenData {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface AuthResponse {
+  isSuccess: boolean;
+  data: AuthTokenData;
+}
+
+export interface CurrentUserResponse {
+  isSuccess: boolean;
+  data: unknown;
+}
+
+export const authService = {
+  url: "/Auth",
+
+  login(request: object) {
+    return axiosClient.post<AuthResponse>(`${this.url}/login`, request);
+  },
+
+  refreshToken(request: object) {
+    return axiosClient.post<AuthResponse>(`${this.url}/refresh`, request);
+  },
+
+  logout(request: object) {
+    return axiosClient.post<AuthResponse>(`${this.url}/logout`, request);
+  },
+
+  getCurrentUser() {
+    return axiosClient.get<CurrentUserResponse>(`${this.url}/current-user`);
+  },
+};
