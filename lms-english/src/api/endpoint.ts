@@ -1,0 +1,39 @@
+/**
+ * API Endpoints
+ *
+ * Centralized definition of all API endpoints
+ */
+
+// Auth Endpoints
+export const AUTH_ENDPOINTS = {
+  LOGIN: `/Auth/login`,
+  LOGOUT: `/Auth/logout`,
+  REFRESH_TOKEN: `/Auth/refresh-token`,
+  ME: `/Auth/me`,
+} as const;
+
+// Main API Endpoints
+export const ENDPOINTS = {
+  // User Management
+  API_USER: `/User`,
+
+  // System
+  API_ACTION_LOG: `/ActionLog`,
+  API_SUBSCRIPTION_PLAN: `/SubscriptionPlan`,
+  API_ROLE: `/Role`,
+  API_MENU: `/Menu`,
+  API_PERMISSION: `/Permission`,
+  API_MODULE: `/Module`,
+
+  // Class Management
+  API_CLASS: `/Class`,
+  API_CLASS_ROLE: `/ClassRole`,
+
+  // Learning
+  API_LESSON: `/Lesson`,
+  API_ASSIGNMENT: `/Assignment`,
+
+  // Other
+  API_BADGE: `/Badge`,
+  API_PAYMENT: `/Payment`,
+} as const;

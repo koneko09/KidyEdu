@@ -1,50 +1,69 @@
-import { createBrowserRouter, Navigate } from "react-router-dom";
-import { LandingPage } from "@/pages/guest/landing-page";
-import { LoginPage } from "@/pages/auth/login-page";
-import { LoginCallbackHandler } from "@/pages/auth/login-callback-handler";
-import { LogoutHandler } from "@/pages/auth/logout-handler";
-import { AdminLayout } from "@/layouts/admin-layout";
-import { UserLayout } from "@/layouts/user-layout";
-import { AdminDashboard } from "@/pages/admin/dashboard";
-import { AdminCoursesPage } from "@/pages/admin/courses-page";
-import { AdminStudentsPage } from "@/pages/admin/students-page";
-import { AdminSettingsPage } from "@/pages/admin/settings-page";
-import { AdminTeachersPage } from "@/pages/admin/teachers-page";
-import { UserMyCourses } from "@/pages/user/my-courses";
-import { UserAssignments } from "@/pages/user/assignments";
-import { UserProfilePage } from "@/pages/user/Profile";
-import { UserGradesPage } from "@/pages/user/Grades";
-import { UnauthorizedPage } from "@/pages/error-pages";
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { LandingPage } from '@/pages/guest/landing';
+import { AboutPage } from '@/pages/guest/about';
+import { GuestPricingPage } from '@/pages/guest/pricing';
+import { ContactPage } from '@/pages/guest/contact';
+import { LoginPage } from '@/pages/auth/login';
+import LogoutPage from '@/pages/auth/logout';
+import AdminLayout from '@/layouts/admin-layout';
+import { UserLayout } from '@/layouts/user-layout';
+import { AdminDashboard } from '@/pages/admin/dashboard';
+import { AdminCoursesPage } from '@/pages/admin/courses';
+import { AdminStudentsPage } from '@/pages/admin/students';
+import { AdminSettingsPage } from '@/pages/admin/settings';
+import { AdminTeachersPage } from '@/pages/admin/teachers';
+import { AdminUsersPage } from '@/pages/admin/users';
+import { AdminRolesPage } from '@/pages/admin/roles';
+import { AdminClassRolesPage } from '@/pages/admin/class-roles';
+import { AdminActionLogsPage } from '@/pages/admin/action-logs';
+import { AdminSubscriptionPlansPage } from '@/pages/admin/subscription-plans';
+import { AdminMenuPage } from '@/pages/admin/menu';
+import { UserMyCourses } from '@/pages/user/my-courses';
+import { UserAssignments } from '@/pages/user/assignments';
+import { UserProfilePage } from '@/pages/user/profile';
+import { UserGradesPage } from '@/pages/user/grades';
+import { NotFoundPage, UnauthorizedPage } from '@/pages/error';
+import { createProtectedLoader } from './loaders';
 // Note: old root-level pages were removed; admin-specific pages are imported above
 
 export const router = createBrowserRouter([
   // Guest Routes
   {
-    path: "/",
+    path: '/',
     element: <LandingPage />,
   },
   {
-    path: "/login",
+    path: '/login',
     element: <LoginPage />,
   },
   {
-    path: "/en/login",
-    element: <LoginCallbackHandler />,
+    path: '/about',
+    element: <AboutPage />,
   },
   {
-    path: "/en/logout",
-    element: <LogoutHandler />,
+    path: '/pricing',
+    element: <GuestPricingPage />,
+  },
+  {
+    path: '/contact',
+    element: <ContactPage />,
+  },
+
+  {
+    path: '/logout',
+    element: <LogoutPage />,
   },
 
   // Error Routes
   {
-    path: "/unauthorized",
+    path: '/unauthorized',
     element: <UnauthorizedPage />,
   },
 
   // Admin Routes
   {
-    path: "/admin",
+    path: '/admin',
+    loader: createProtectedLoader('admin'),
     element: <AdminLayout />,
     children: [
       {
@@ -52,27 +71,51 @@ export const router = createBrowserRouter([
         element: <Navigate to="/admin/dashboard" replace />,
       },
       {
-        path: "dashboard",
+        path: 'dashboard',
         element: <AdminDashboard />,
       },
       {
-        path: "courses",
+        path: 'users',
+        element: <AdminUsersPage />,
+      },
+      {
+        path: 'roles',
+        element: <AdminRolesPage />,
+      },
+      {
+        path: 'class-roles',
+        element: <AdminClassRolesPage />,
+      },
+      {
+        path: 'courses',
         element: <AdminCoursesPage />,
       },
       {
-        path: "students",
+        path: 'students',
         element: <AdminStudentsPage />,
       },
       {
-        path: "teachers",
+        path: 'teachers',
         element: <AdminTeachersPage />,
       },
       {
-        path: "reports",
+        path: 'subscription-plans',
+        element: <AdminSubscriptionPlansPage />,
+      },
+      {
+        path: 'action-logs',
+        element: <AdminActionLogsPage />,
+      },
+      {
+        path: 'menu',
+        element: <AdminMenuPage />,
+      },
+      {
+        path: 'reports',
         element: <AdminDashboard />,
       },
       {
-        path: "settings",
+        path: 'settings',
         element: <AdminSettingsPage />,
       },
     ],
@@ -80,7 +123,8 @@ export const router = createBrowserRouter([
 
   // User Routes
   {
-    path: "/user",
+    path: '/user',
+    loader: createProtectedLoader('user'),
     element: <UserLayout />,
     children: [
       {
@@ -88,21 +132,26 @@ export const router = createBrowserRouter([
         element: <Navigate to="/user/my-courses" replace />,
       },
       {
-        path: "my-courses",
+        path: 'my-courses',
         element: <UserMyCourses />,
       },
       {
-        path: "assignments",
+        path: 'assignments',
         element: <UserAssignments />,
       },
       {
-        path: "grades",
+        path: 'grades',
         element: <UserGradesPage />,
       },
       {
-        path: "profile",
+        path: 'profile',
         element: <UserProfilePage />,
       },
     ],
+  },
+
+  {
+    path: '*',
+    element: <NotFoundPage />,
   },
 ]);

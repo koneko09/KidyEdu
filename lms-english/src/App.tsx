@@ -1,8 +1,18 @@
-import { RouterProvider } from "react-router-dom";
-import { router } from "@/routes";
+import { RouterProvider } from 'react-router-dom';
+import { ConfigProvider, Spin } from 'antd';
+import { router } from '@/routes';
+import { useLoadingState } from '@/lib/store/loading';
 
 function App() {
-  return <RouterProvider router={router} />;
+  const spinning = useLoadingState();
+
+  return (
+    <ConfigProvider>
+      <Spin spinning={spinning} fullscreen tip="Đang xử lý..." />
+
+      <RouterProvider router={router} />
+    </ConfigProvider>
+  );
 }
 
 export default App;

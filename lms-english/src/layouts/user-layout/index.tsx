@@ -1,5 +1,5 @@
-import { useState, type FC } from "react";
-import { Layout, Menu, Drawer, Button, Dropdown, Avatar } from "antd";
+import { useState, type FC } from 'react';
+import { Layout, Menu, Drawer, Button, Dropdown, Avatar } from 'antd';
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -8,10 +8,10 @@ import {
   FileTextOutlined,
   LogoutOutlined,
   BellOutlined,
-} from "@ant-design/icons";
-import { Outlet, useNavigate, useLocation } from "react-router-dom";
-import { useAuthStore } from "@/lib/store/auth-store";
-import "./user-layout.css";
+} from '@ant-design/icons';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { useAuthStore } from '@/lib/store/auth';
+import { AppScrollTop } from '@/components';
 
 const { Header, Sider, Content, Footer } = Layout;
 
@@ -33,28 +33,28 @@ export const UserLayout: FC = () => {
 
   const menuItems: MenuItem[] = [
     {
-      key: "my-courses",
+      key: 'my-courses',
       icon: <BookOutlined />,
-      label: "Khóa học của tôi",
-      path: "/user/my-courses",
+      label: 'Khóa học của tôi',
+      path: '/user/my-courses',
     },
     {
-      key: "assignments",
+      key: 'assignments',
       icon: <FileTextOutlined />,
-      label: "Bài tập",
-      path: "/user/assignments",
+      label: 'Bài tập',
+      path: '/user/assignments',
     },
     {
-      key: "grades",
+      key: 'grades',
       icon: <FileTextOutlined />,
-      label: "Điểm số",
-      path: "/user/grades",
+      label: 'Điểm số',
+      path: '/user/grades',
     },
     {
-      key: "profile",
+      key: 'profile',
       icon: <UserOutlined />,
-      label: "Hồ sơ",
-      path: "/user/profile",
+      label: 'Hồ sơ',
+      path: '/user/profile',
     },
   ];
 
@@ -66,8 +66,7 @@ export const UserLayout: FC = () => {
   };
 
   const selectedKey =
-    menuItems.find((item) => location.pathname.includes(item.path))?.key ||
-    "my-courses";
+    menuItems.find((item) => location.pathname.includes(item.path))?.key || 'my-courses';
 
   const siderContent = (
     <Menu
@@ -85,6 +84,7 @@ export const UserLayout: FC = () => {
 
   return (
     <Layout className="min-h-screen">
+      <AppScrollTop />
       {/* Desktop Sidebar */}
       {!isMobile && (
         <Sider
@@ -95,7 +95,7 @@ export const UserLayout: FC = () => {
           className="bg-[#1890ff]"
         >
           <div className="p-4 text-white text-base font-bold text-center border-b border-white/10">
-            {!collapsed ? "📚 LMS English" : "📚"}
+            {!collapsed ? '📚 LMS English' : '📚'}
           </div>
           {siderContent}
         </Sider>
@@ -128,17 +128,17 @@ export const UserLayout: FC = () => {
               menu={{
                 items: [
                   {
-                    key: "profile",
-                    label: "Hồ sơ của tôi",
-                    onClick: () => navigate("/user/profile"),
+                    key: 'profile',
+                    label: 'Hồ sơ của tôi',
+                    onClick: () => navigate('/user/profile'),
                   },
                   {
-                    key: "logout",
-                    label: "Đăng xuất",
+                    key: 'logout',
+                    label: 'Đăng xuất',
                     icon: <LogoutOutlined />,
                     onClick: () => {
                       logout();
-                      navigate("/login");
+                      navigate('/login');
                     },
                   },
                 ],
@@ -146,7 +146,7 @@ export const UserLayout: FC = () => {
             >
               <div className="flex gap-2 items-center cursor-pointer">
                 <Avatar icon={<UserOutlined />} />
-                <span>{user?.name || "User"}</span>
+                <span>{user?.name || 'User'}</span>
               </div>
             </Dropdown>
           </div>

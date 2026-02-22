@@ -1,10 +1,9 @@
-import axios from "axios";
-import Cookies from "js-cookie";
-import { useAuthStore } from "@/lib/store/auth-store";
-import { AuthTokenKey } from "@/lib/enums/auth";
-import { env } from "@/lib/env";
-
-const API_BASE_URL = env.apiUrl;
+import axios from 'axios';
+import Cookies from 'js-cookie';
+import { useAuthStore } from '@/lib/store/auth';
+import { AuthTokenKey } from '@/lib/enums/auth';
+import { API_BASE_URL } from '@/lib/constants';
+import { authService, loadService } from './service';
 
 export const axiosClient = axios.create({
   baseURL: API_BASE_URL,
@@ -12,6 +11,8 @@ export const axiosClient = axios.create({
 });
 
 axiosClient.interceptors.request.use((config) => {
+  loadService.start();
+
   const { getAccessToken, setAccessToken } = useAuthStore.getState();
   let token = getAccessToken();
 
@@ -25,15 +26,19 @@ axiosClient.interceptors.request.use((config) => {
 });
 
 axiosClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    loadService.stop();
+    return response;
+  },
   async (error) => {
+    loadService.stop();
+
     const originalRequest = error.config;
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      const { getRefreshToken, setAccessToken, setRefreshToken } =
-        useAuthStore.getState();
+      const { getRefreshToken, setAccessToken, setRefreshToken } = useAuthStore.getState();
 
       if (!getRefreshToken()) {
         const token = Cookies.get(AuthTokenKey.RefreshToken);
@@ -43,7 +48,7 @@ axiosClient.interceptors.response.use(
       if (getRefreshToken()) {
         try {
           // Defer import to avoid circular dependency
-          const { authService } = await import("./auth");
+
           const res = await authService.refreshToken({
             refreshToken: getRefreshToken(),
           });
@@ -54,17 +59,17 @@ axiosClient.interceptors.response.use(
             return axiosClient(originalRequest);
           } else {
             useAuthStore.getState().logout();
-            window.location.href = "/login";
+            window.location.href = '/login';
           }
         } catch {
           useAuthStore.getState().logout();
-          window.location.href = "/login";
+          window.location.href = '/login';
         }
       }
     }
 
     return Promise.reject(error);
-  },
+  }
 );
 
 export default axiosClient;

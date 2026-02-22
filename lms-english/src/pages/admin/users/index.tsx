@@ -1,0 +1,161 @@
+import { Form, Input, Select, DatePicker, Tag } from 'antd';
+import type { ColumnType } from 'antd/es/table';
+import { BaseDataTable } from '@/components/base-data-table';
+import { ENDPOINTS } from '@/api/endpoint';
+import type { PaginationFilter } from '@/lib/types';
+import { FilterType } from '@/lib/enums/filter';
+import { Gender, GenderLabels, UserStatus, UserStatusLabels } from '@/lib/enums/status';
+import { GenderOptions, UserStatusOptions } from '@/lib/constants';
+import dayjs from 'dayjs';
+
+export const AdminUsersPage = () => {
+  return (
+    <div className="p-6 bg-white rounded shadow ">
+      <h1 className="text-2xl font-bold mb-6">Quản lý người dùng</h1>
+      <BaseDataTable
+        tableName="người dùng"
+        apiUrl={ENDPOINTS.API_USER}
+        columns={columns}
+        filters={filters}
+        formContent={formContent}
+        formWidth={700}
+        visibleCreate={true}
+        visibleEdit={true}
+        visibleDelete={true}
+      />
+    </div>
+  );
+};
+
+// Columns definition
+const columns: ColumnType<any>[] = [
+  {
+    title: 'Tên đăng nhập',
+    dataIndex: 'userName',
+    key: 'userName',
+    width: 150,
+  },
+  {
+    title: 'Họ và tên',
+    dataIndex: 'fullName',
+    key: 'fullName',
+    width: 200,
+  },
+  {
+    title: 'Email',
+    dataIndex: 'email',
+    key: 'email',
+    width: 200,
+  },
+  {
+    title: 'Số điện thoại',
+    dataIndex: 'phone',
+    key: 'phone',
+    width: 130,
+  },
+  {
+    title: 'Giới tính',
+    dataIndex: 'gender',
+    key: 'gender',
+    width: 100,
+    render: (gender: number) => GenderLabels[gender as Gender] || 'Không xác định',
+  },
+  {
+    title: 'Trạng thái',
+    dataIndex: 'status',
+    key: 'status',
+    width: 120,
+    render: (status: number) => {
+      const color = status === UserStatus.ACTIVE ? 'green' : 'red';
+      return <Tag color={color}>{UserStatusLabels[status as UserStatus]}</Tag>;
+    },
+  },
+  {
+    title: 'Ngày tạo',
+    dataIndex: 'createdDate',
+    key: 'createdDate',
+    width: 150,
+    render: (date: string) => (date ? dayjs(date).format('DD/MM/YYYY HH:mm') : ''),
+  },
+];
+
+// Filter configuration
+const filters: PaginationFilter[] = [
+  {
+    filterFields: ['UserName', 'FullName', 'Email', 'Phone'],
+    condition: '==',
+    filterType: FilterType.INPUT,
+    title: 'Tìm kiếm',
+    placeholder: 'Tìm theo tên, email, SĐT...',
+    className: 'w-[350px]',
+  },
+];
+
+// Form content
+const formContent = (_record: any, mode: 'create' | 'edit' | 'view') => (
+  <>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <Form.Item
+        name="userName"
+        label="Tên đăng nhập"
+        rules={[{ required: true, message: 'Vui lòng nhập tên đăng nhập' }]}
+      >
+        <Input placeholder="Nhập tên đăng nhập" disabled={mode === 'edit'} />
+      </Form.Item>
+
+      {mode === 'create' && (
+        <Form.Item
+          name="password"
+          label="Mật khẩu"
+          rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}
+        >
+          <Input.Password placeholder="Nhập mật khẩu" />
+        </Form.Item>
+      )}
+
+      <Form.Item
+        name="fullName"
+        label="Họ và tên"
+        rules={[{ required: true, message: 'Vui lòng nhập họ và tên' }]}
+      >
+        <Input placeholder="Nhập họ và tên" />
+      </Form.Item>
+
+      <Form.Item
+        name="email"
+        label="Email"
+        rules={[
+          { required: true, message: 'Vui lòng nhập email' },
+          { type: 'email', message: 'Email không hợp lệ' },
+        ]}
+      >
+        <Input placeholder="Nhập email" />
+      </Form.Item>
+
+      <Form.Item name="phone" label="Số điện thoại">
+        <Input placeholder="Nhập số điện thoại" />
+      </Form.Item>
+
+      <Form.Item name="gender" label="Giới tính">
+        <Select placeholder="Chọn giới tính" options={GenderOptions} />
+      </Form.Item>
+
+      <Form.Item name="dateOfBirth" label="Ngày sinh">
+        <DatePicker format="DD/MM/YYYY" placeholder="Chọn ngày sinh" style={{ width: '100%' }} />
+      </Form.Item>
+
+      <Form.Item
+        name="status"
+        label="Trạng thái"
+        rules={[{ required: true, message: 'Vui lòng chọn trạng thái' }]}
+      >
+        <Select placeholder="Chọn trạng thái" options={UserStatusOptions} />
+      </Form.Item>
+      <div className="md:col-span-2">
+        <Form.Item name="address" label="Địa chỉ">
+          <Input.TextArea placeholder="Nhập địa chỉ" rows={2} />
+        </Form.Item>
+      </div>
+    </div>
+  </>
+);
