@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
-import { Layout, Menu, Drawer, ConfigProvider } from 'antd';
+import { Layout, Menu, Drawer, ConfigProvider, type ThemeConfig } from 'antd';
 import type { MenuItemType } from 'antd/es/menu/interface';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { menuTheme } from '@/theme/admin-theme';
 import { authService, notificationService } from '@/api/service';
 import { renderAntIcon } from '@/lib/utils/icon';
+import classNames from 'classnames';
 
 const { Sider } = Layout;
 
@@ -13,9 +14,19 @@ interface SidebarProps {
   collapsed: boolean;
   isDrawer?: boolean;
   onDrawerClose?: () => void;
+  menuThemeCustom?: ThemeConfig;
+  containerSideClassName?: string;
+  containerDrawerClassName?: string;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ collapsed, isDrawer = false, onDrawerClose }) => {
+export const Sidebar: React.FC<SidebarProps> = ({
+  collapsed,
+  isDrawer = false,
+  onDrawerClose,
+  menuThemeCustom = menuTheme,
+  containerSideClassName,
+  containerDrawerClassName,
+}) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -74,10 +85,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, isDrawer = false, o
         placement="left"
         onClose={onDrawerClose}
         open={!collapsed}
-        className="!bg-gray-100 "
+        className={classNames('!bg-gray-100', containerDrawerClassName)}
         size={300}
       >
-        <ConfigProvider theme={menuTheme}>
+        <ConfigProvider theme={menuThemeCustom}>
           <Menu
             mode="inline"
             selectedKeys={selectedKeys}
@@ -96,9 +107,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, isDrawer = false, o
       collapsible
       collapsed={collapsed}
       width={250}
-      className="!bg-gray-100  text-gray-900 overflow-y-auto overflow-x-hidden h-[calc(100vh-64px)] sticky top-0 left-0 border-r !border-gray-200 transition-all duration-300"
+      className={classNames(
+        '!bg-gray-100  text-gray-900 overflow-y-auto overflow-x-hidden h-[calc(100vh-64px)] sticky top-0 left-0 border-r !border-gray-200 transition-all duration-300',
+        containerSideClassName
+      )}
     >
-      <ConfigProvider theme={menuTheme}>
+      <ConfigProvider theme={menuThemeCustom}>
         <Menu
           mode="inline"
           selectedKeys={selectedKeys}

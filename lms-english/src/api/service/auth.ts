@@ -22,6 +22,10 @@ export const authService = {
     return axiosClient.post<AuthResponse>(`${this.url}/login`, request);
   },
 
+  register(request: object): Promise<any> {
+    return axiosClient.post(`${this.url}/register`, request);
+  },
+
   refreshToken(request: object) {
     return axiosClient.post<AuthResponse>(`${this.url}/refresh`, request);
   },

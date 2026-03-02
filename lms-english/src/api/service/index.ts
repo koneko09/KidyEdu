@@ -8,3 +8,5 @@ export { commonService } from './common';
 export { notificationService } from './notification';
 export { loadService, useLoadingState } from './load';
 export { permissionService } from './permission';
+export { realtimeQuizService } from './realtime-quiz';
+export { classService } from './class';

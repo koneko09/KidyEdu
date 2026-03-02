@@ -31,6 +31,7 @@ export type FilterCondition = (typeof FilterCondition)[keyof typeof FilterCondit
  */
 export const FilterOperator = {
   EQUALS: '==',
+  NOT_EQUALS: '!=',
   GREATER_THAN: '>',
   LESS_THAN: '<',
   GREATER_THAN_OR_EQUAL: '>=',

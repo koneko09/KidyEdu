@@ -1,180 +1,86 @@
-import { useState, type FC } from 'react';
-import { Layout, Menu, Drawer, Button, Dropdown, Avatar } from 'antd';
-import {
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  BookOutlined,
-  UserOutlined,
-  FileTextOutlined,
-  LogoutOutlined,
-  BellOutlined,
-} from '@ant-design/icons';
-import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { useAuthStore } from '@/lib/store/auth';
+import React, { useState, useEffect } from 'react';
+import { Layout, notification } from 'antd';
+import { Header } from '../partials/header';
+import { Sidebar } from '../partials/sidebar';
+import { AppFooter } from '../partials/footer';
+import { Outlet } from 'react-router-dom';
+import { notificationService } from '../../api/service/notification';
 import { AppScrollTop } from '@/components';
+import { MainContent } from '../partials/content';
 
-const { Header, Sider, Content, Footer } = Layout;
-
-interface MenuItem {
-  key: string;
-  icon: React.ReactNode;
-  label: string;
-  path: string;
-}
-
-export const UserLayout: FC = () => {
+const UserLayout: React.FC = () => {
+  const [api, contextHolder] = notification.useNotification();
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { logout, getCurrentUser } = useAuthStore();
-  const user = getCurrentUser();
-  const isMobile = window.innerWidth < 768;
+  const [isMobile, setIsMobile] = useState(false);
 
-  const menuItems: MenuItem[] = [
-    {
-      key: 'my-courses',
-      icon: <BookOutlined />,
-      label: 'Khóa học của tôi',
-      path: '/user/my-courses',
-    },
-    {
-      key: 'assignments',
-      icon: <FileTextOutlined />,
-      label: 'Bài tập',
-      path: '/user/assignments',
-    },
-    {
-      key: 'grades',
-      icon: <FileTextOutlined />,
-      label: 'Điểm số',
-      path: '/user/grades',
-    },
-    {
-      key: 'profile',
-      icon: <UserOutlined />,
-      label: 'Hồ sơ',
-      path: '/user/profile',
-    },
-  ];
+  // Initialize notification service
+  useEffect(() => {
+    notificationService.setNotificationApi(api);
+  }, [api]);
 
-  const handleMenuClick = (path: string) => {
-    navigate(path);
-    if (isMobile) {
-      setMobileOpen(false);
-    }
+  // Detect screen size changes
+  useEffect(() => {
+    const handleResize = () => {
+      // md breakpoint in Tailwind = 768px
+      setIsMobile(window.innerWidth < 768);
+
+      // Collapse sidebar on mobile
+      if (window.innerWidth < 768) {
+        setCollapsed(true);
+      }
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const handleSidebarToggle = () => {
+    setCollapsed(!collapsed);
   };
 
-  const selectedKey =
-    menuItems.find((item) => location.pathname.includes(item.path))?.key || 'my-courses';
-
-  const siderContent = (
-    <Menu
-      theme="dark"
-      mode="inline"
-      selectedKeys={[selectedKey]}
-      items={menuItems.map((item) => ({
-        key: item.key,
-        icon: item.icon,
-        label: item.label,
-        onClick: () => handleMenuClick(item.path),
-      }))}
-    />
-  );
-
   return (
-    <Layout className="min-h-screen">
+    <Layout className="min-h-screen bg-white flex flex-col">
+      {contextHolder}
       <AppScrollTop />
-      {/* Desktop Sidebar */}
-      {!isMobile && (
-        <Sider
-          trigger={null}
-          collapsible
-          collapsed={collapsed}
-          width={220}
-          className="bg-[#1890ff]"
-        >
-          <div className="p-4 text-white text-base font-bold text-center border-b border-white/10">
-            {!collapsed ? '📚 LMS English' : '📚'}
-          </div>
-          {siderContent}
-        </Sider>
-      )}
+      {/* Header */}
+      <Header
+        containerClassName="!bg-slate-50 !border-none !shadow-none"
+        title="Class Hub"
+        onMenuClick={handleSidebarToggle}
+      />
 
-      <Layout>
-        <Header className="bg-white px-4 flex justify-between items-center shadow-md">
-          <div className="flex gap-4 items-center">
-            {!isMobile && (
-              <Button
-                type="text"
-                icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-                onClick={() => setCollapsed(!collapsed)}
-                className="text-lg"
-              />
-            )}
-            {isMobile && (
-              <Button
-                type="text"
-                icon={<MenuUnfoldOutlined />}
-                onClick={() => setMobileOpen(true)}
-                className="text-lg"
-              />
-            )}
-          </div>
-
-          <div className="flex gap-4 items-center">
-            <Button type="text" icon={<BellOutlined />} />
-            <Dropdown
-              menu={{
-                items: [
-                  {
-                    key: 'profile',
-                    label: 'Hồ sơ của tôi',
-                    onClick: () => navigate('/user/profile'),
-                  },
-                  {
-                    key: 'logout',
-                    label: 'Đăng xuất',
-                    icon: <LogoutOutlined />,
-                    onClick: () => {
-                      logout();
-                      navigate('/login');
-                    },
-                  },
-                ],
-              }}
-            >
-              <div className="flex gap-2 items-center cursor-pointer">
-                <Avatar icon={<UserOutlined />} />
-                <span>{user?.name || 'User'}</span>
-              </div>
-            </Dropdown>
-          </div>
-        </Header>
-
-        {/* Mobile Drawer */}
-        {isMobile && (
-          <Drawer
-            title="Menu"
-            placement="left"
-            onClose={() => setMobileOpen(false)}
-            open={mobileOpen}
-            bodyStyle={{ padding: 0 }}
-          >
-            {siderContent}
-          </Drawer>
+      {/* Main Layout */}
+      <Layout className="flex-1">
+        {/* Sidebar - Desktop only */}
+        {!isMobile && (
+          <Sidebar
+            containerSideClassName="!bg-slate-50 !border-none"
+            collapsed={collapsed}
+            isDrawer={false}
+          />
         )}
 
-        <Content className="px-6 py-6 bg-gray-50 min-h-screen">
-          <div className="max-w-7xl mx-auto w-full">
-            <Outlet />
-          </div>
-        </Content>
+        {/* Sidebar - Mobile Drawer */}
+        {isMobile && (
+          <Sidebar
+            containerDrawerClassName="!bg-slate-50"
+            collapsed={collapsed}
+            isDrawer={true}
+            onDrawerClose={() => setCollapsed(true)}
+          />
+        )}
 
-        <Footer className="text-center bg-gray-100">
-          LMS English - Hệ thống quản lý lớp học ©2025
-        </Footer>
+        {/* Content */}
+        <Layout className="flex flex-col min-h-[calc(100vh-64px)] !bg-white">
+          <MainContent contentClassName="bg-white flex-1 overflow-y-auto">
+            <Outlet />
+          </MainContent>
+          <AppFooter containerClassName="!bg-slate-50 !border-none" />
+        </Layout>
       </Layout>
     </Layout>
   );
 };
+
+export default UserLayout;

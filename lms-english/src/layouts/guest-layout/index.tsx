@@ -1,8 +1,9 @@
 import { Layout } from 'antd';
 import type { FC, ReactNode } from 'react';
-import { HeaderSection } from './header-section';
-import { FooterSection } from './footer-section';
+
 import { AppScrollTop } from '@/components';
+import { HeaderSection } from './header';
+import { FooterSection } from './footer';
 
 const { Content } = Layout;
 
@@ -13,9 +14,9 @@ interface GuestLayoutProps {
 
 export const GuestLayout: FC<GuestLayoutProps> = ({ children, contentClassName }) => {
   return (
-    <Layout className="min-h-screen bg-white">
+    <Layout className="min-h-screen bg-white flex flex-col">
       <HeaderSection />
-      <Content className={contentClassName}>{children}</Content>
+      <Content className={`flex-1 ${contentClassName || ''}`}>{children}</Content>
       <FooterSection />
       <AppScrollTop />
     </Layout>

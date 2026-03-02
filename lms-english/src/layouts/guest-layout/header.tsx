@@ -2,6 +2,7 @@ import { Button, Dropdown, Layout, Space } from 'antd';
 import { MenuOutlined, RocketOutlined } from '@ant-design/icons';
 import { useState, type FC } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuthStore } from '@/lib/store/auth';
 
 const { Header } = Layout;
 
@@ -19,6 +20,11 @@ export const HeaderSection: FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const currentUser = useAuthStore((state) => state.currentUser);
+
+  const dashboardPath = currentUser?.roleId == null ? '/user/dashboard' : '/admin/dashboard';
+  const displayName =
+    currentUser?.userName || currentUser?.username || currentUser?.fullName || 'bạn';
 
   const scrollToSection = (sectionId: string) => {
     const target = document.getElementById(sectionId);
@@ -86,12 +92,22 @@ export const HeaderSection: FC = () => {
           </Space>
 
           <Space className="hidden lg:flex">
-            <Link to="/login">
-              <Button>Đăng nhập</Button>
-            </Link>
-            <Link to="/login">
-              <Button type="primary">Bắt đầu miễn phí</Button>
-            </Link>
+            {currentUser ? (
+              <>
+                <Link to={dashboardPath}>
+                  <Button type="primary">Truy cập bảng điều khiển</Button>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link to="/login">
+                  <Button>Đăng nhập</Button>
+                </Link>
+                <Link to="/register">
+                  <Button type="primary">Bắt đầu miễn phí</Button>
+                </Link>
+              </>
+            )}
           </Space>
         </div>
 
@@ -126,16 +142,27 @@ export const HeaderSection: FC = () => {
                 )}
 
                 <div className="pt-2 border-t border-gray-100">
-                  <Space orientation="vertical" className="w-full">
-                    <Link to="/login" onClick={() => setMenuOpen(false)}>
-                      <Button block>Đăng nhập</Button>
-                    </Link>
-                    <Link to="/login" onClick={() => setMenuOpen(false)}>
-                      <Button type="primary" block>
-                        Bắt đầu miễn phí
-                      </Button>
-                    </Link>
-                  </Space>
+                  {currentUser ? (
+                    <Space orientation="vertical" className="w-full">
+                      <div className="text-sm text-gray-700">Xin chào {displayName}</div>
+                      <Link to={dashboardPath} onClick={() => setMenuOpen(false)}>
+                        <Button type="primary" block>
+                          Truy cập bảng điều khiển
+                        </Button>
+                      </Link>
+                    </Space>
+                  ) : (
+                    <Space orientation="vertical" className="w-full">
+                      <Link to="/login" onClick={() => setMenuOpen(false)}>
+                        <Button block>Đăng nhập</Button>
+                      </Link>
+                      <Link to="/register" onClick={() => setMenuOpen(false)}>
+                        <Button type="primary" block>
+                          Bắt đầu miễn phí
+                        </Button>
+                      </Link>
+                    </Space>
+                  )}
                 </div>
               </Space>
             </div>

@@ -4,9 +4,9 @@ import { AboutPage } from '@/pages/guest/about';
 import { GuestPricingPage } from '@/pages/guest/pricing';
 import { ContactPage } from '@/pages/guest/contact';
 import { LoginPage } from '@/pages/auth/login';
+import { RegisterPage } from '@/pages/auth/register';
 import LogoutPage from '@/pages/auth/logout';
 import AdminLayout from '@/layouts/admin-layout';
-import { UserLayout } from '@/layouts/user-layout';
 import { AdminDashboard } from '@/pages/admin/dashboard';
 import { AdminCoursesPage } from '@/pages/admin/courses';
 import { AdminStudentsPage } from '@/pages/admin/students';
@@ -18,12 +18,20 @@ import { AdminClassRolesPage } from '@/pages/admin/class-roles';
 import { AdminActionLogsPage } from '@/pages/admin/action-logs';
 import { AdminSubscriptionPlansPage } from '@/pages/admin/subscription-plans';
 import { AdminMenuPage } from '@/pages/admin/menu';
+import { AdminQuestionsPage } from '@/pages/admin/questions';
 import { UserMyCourses } from '@/pages/user/my-courses';
-import { UserAssignments } from '@/pages/user/assignments';
-import { UserProfilePage } from '@/pages/user/profile';
-import { UserGradesPage } from '@/pages/user/grades';
+import { UserClassesPage } from '@/pages/user/classes/index';
+import { UserClassDetailPage } from '@/pages/user/class-detail';
+import { UserAssignments } from '@/pages/user/assignments/index';
+import { UserProfilePage } from '@/pages/user/profile/index';
+import { UserGradesPage } from '@/pages/user/grades/index';
+import { UserQuizHostPage } from '@/pages/user/quiz-host/index';
+import { UserQuizPlayerPage } from '@/pages/user/quiz-player';
+import { UserQuestionsPage } from '@/pages/user/questions';
+import { UserAssignmentEditorPage } from '@/pages/user/assignment-editor';
 import { NotFoundPage, UnauthorizedPage } from '@/pages/error';
-import { createProtectedLoader } from './loaders';
+import { classDetailLoader, createProtectedLoader } from './loaders';
+import UserLayout from '@/layouts/user-layout';
 // Note: old root-level pages were removed; admin-specific pages are imported above
 
 export const router = createBrowserRouter([
@@ -35,6 +43,10 @@ export const router = createBrowserRouter([
   {
     path: '/login',
     element: <LoginPage />,
+  },
+  {
+    path: '/register',
+    element: <RegisterPage />,
   },
   {
     path: '/about',
@@ -58,6 +70,10 @@ export const router = createBrowserRouter([
   {
     path: '/unauthorized',
     element: <UnauthorizedPage />,
+  },
+  {
+    path: '/not-found',
+    element: <NotFoundPage />,
   },
 
   // Admin Routes
@@ -111,6 +127,10 @@ export const router = createBrowserRouter([
         element: <AdminMenuPage />,
       },
       {
+        path: 'questions',
+        element: <AdminQuestionsPage />,
+      },
+      {
         path: 'reports',
         element: <AdminDashboard />,
       },
@@ -136,6 +156,20 @@ export const router = createBrowserRouter([
         element: <UserMyCourses />,
       },
       {
+        path: 'classes',
+        element: <UserClassesPage />,
+      },
+      {
+        path: 'classes/:classId',
+        loader: classDetailLoader,
+        element: <UserClassDetailPage />,
+      },
+
+      {
+        path: 'classes/:classId/assignments/:assignmentId',
+        element: <UserAssignmentEditorPage />,
+      },
+      {
         path: 'assignments',
         element: <UserAssignments />,
       },
@@ -146,6 +180,18 @@ export const router = createBrowserRouter([
       {
         path: 'profile',
         element: <UserProfilePage />,
+      },
+      {
+        path: 'quiz-host',
+        element: <UserQuizHostPage />,
+      },
+      {
+        path: 'questions',
+        element: <UserQuestionsPage />,
+      },
+      {
+        path: 'quiz-play/:sessionId',
+        element: <UserQuizPlayerPage />,
       },
     ],
   },

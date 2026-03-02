@@ -21,6 +21,13 @@ export const UserStatus = {
 
 export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus];
 
+export const ClassStatus = {
+  OPEN: 0,
+  CLOSED: 1,
+} as const;
+
+export type ClassStatus = (typeof ClassStatus)[keyof typeof ClassStatus];
+
 // Gender - Object + as const
 export const Gender = {
   UNKNOWN: 0,

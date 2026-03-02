@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Layout, notification } from 'antd';
-import { Header } from './header';
-import { Sidebar } from './sidebar';
-import { MainContent } from './content';
-import { AppFooter } from './footer';
+import { Header } from '../partials/header';
+import { Sidebar } from '../partials/sidebar';
+import { MainContent } from '../partials/content';
+import { AppFooter } from '../partials/footer';
 import { Outlet } from 'react-router-dom';
 import { notificationService } from '../../api/service/notification';
 import { AppScrollTop } from '@/components';
@@ -57,11 +57,11 @@ const AdminLayout: React.FC = () => {
         )}
 
         {/* Content */}
-        <Layout className="flex flex-col h-[calc(100vh-64px)] overflow-y-auto">
-          <MainContent>
+        <Layout className="flex flex-col min-h-[calc(100vh-64px)]">
+          <MainContent contentClassName="p-6 flex-1 overflow-y-auto">
             <Outlet />
-            <AppFooter />
           </MainContent>
+          <AppFooter />
         </Layout>
       </Layout>
     </Layout>

@@ -7,7 +7,7 @@ import dayjs from 'dayjs';
 
 export const AdminActionLogsPage = () => {
   return (
-    <div className="p-6 bg-white rounded shadow ">
+    <div className="p-6 bg-white rounded shadow">
       <h1 className="text-2xl font-bold mb-6">Nhật ký hoạt động</h1>
       <BaseDataTable
         tableName="nhật ký hoạt động"

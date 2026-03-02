@@ -1,96 +1,79 @@
 import { create } from 'zustand';
-import Cookies from 'js-cookie';
-import { AuthTokenKey } from '@/lib/enums/auth';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import { authService } from '@/api/service/auth';
 
 interface AuthState {
-  currentUser: any | undefined;
-  isLoggedIn: boolean;
+  currentUser?: any;
   accessToken?: string;
   refreshToken?: string;
-
-  // Getters
-  getAccessToken: () => string | undefined;
-  getRefreshToken: () => string | undefined;
-  getCurrentUser: () => any | undefined;
+  isLoggedIn: boolean;
 
   // Actions
-  setAccessToken: (token: string) => void;
-  setRefreshToken: (token: string) => void;
+  setTokens: (accessToken: string, refreshToken?: string) => void;
   setCurrentUser: (user: any) => void;
   refreshCurrentUser: () => Promise<void>;
   logout: () => void;
 }
 
-export const useAuthStore = create<AuthState>((set, get) => ({
-  currentUser: undefined,
-  isLoggedIn: false,
-  accessToken: undefined,
-  refreshToken: undefined,
+const AUTH_STORE_KEY = 'auth-store';
 
-  // 🔹 Getters
-  getAccessToken: () => {
-    let token = get().accessToken;
-    if (!token) {
-      const tokenFromCookie = Cookies.get(AuthTokenKey.AccessToken);
-      if (tokenFromCookie) {
-        token = tokenFromCookie;
-        set({ accessToken: token, isLoggedIn: true });
-      }
-    }
-    return token;
-  },
-
-  getRefreshToken: () => {
-    let token = get().refreshToken;
-    if (!token) {
-      const tokenFromCookie = Cookies.get(AuthTokenKey.RefreshToken);
-      if (tokenFromCookie) {
-        token = tokenFromCookie;
-        set({ refreshToken: token });
-      }
-    }
-    return token;
-  },
-
-  getCurrentUser: () => {
-    return get().currentUser;
-  },
-
-  setAccessToken: (token) => {
-    Cookies.set(AuthTokenKey.AccessToken, token, { expires: 1 });
-    set({ accessToken: token, isLoggedIn: true });
-  },
-
-  setCurrentUser: (user) => {
-    set({ currentUser: user });
-  },
-
-  refreshCurrentUser: async () => {
-    try {
-      const response = await authService.getCurrentUser();
-
-      if (response.data) {
-        set({ currentUser: response.data });
-      }
-    } catch (error: unknown) {
-      console.error('Failed to refresh current user:', error);
-    }
-  },
-
-  setRefreshToken: (token) => {
-    Cookies.set(AuthTokenKey.RefreshToken, token, { expires: 7 });
-    set({ refreshToken: token });
-  },
-
-  logout: () => {
-    Cookies.remove(AuthTokenKey.AccessToken);
-    Cookies.remove(AuthTokenKey.RefreshToken);
-    set({
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set, get) => ({
+      currentUser: undefined,
       accessToken: undefined,
       refreshToken: undefined,
       isLoggedIn: false,
-      currentUser: undefined,
-    });
-  },
-}));
+
+      setTokens: (accessToken, refreshToken) => {
+        set({
+          accessToken,
+          refreshToken,
+          isLoggedIn: true,
+        });
+      },
+
+      setCurrentUser: (user) => {
+        set({ currentUser: user });
+      },
+
+      refreshCurrentUser: async () => {
+        try {
+          const token = get().accessToken;
+          if (!token) return;
+
+          const response = await authService.getCurrentUser();
+          const data = response.data;
+
+          if (data) {
+            set({ currentUser: data, isLoggedIn: true });
+          }
+        } catch (error) {
+          console.error('Failed to refresh user:', error);
+          get().logout();
+        }
+      },
+
+      logout: () => {
+        set({
+          accessToken: undefined,
+          refreshToken: undefined,
+          currentUser: undefined,
+          isLoggedIn: false,
+        });
+      },
+    }),
+    {
+      name: AUTH_STORE_KEY,
+      storage: createJSONStorage(() => localStorage),
+
+      // chỉ persist data, không persist function
+      partialize: (state) => ({
+        accessToken: state.accessToken,
+        refreshToken: state.refreshToken,
+        currentUser: state.currentUser,
+        isLoggedIn: state.isLoggedIn,
+      }),
+    }
+  )
+);

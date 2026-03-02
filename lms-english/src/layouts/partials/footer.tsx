@@ -2,9 +2,11 @@ import { Layout, Space } from 'antd';
 
 const { Footer } = Layout;
 
-export const AppFooter: React.FC = () => {
+export const AppFooter: React.FC<{ containerClassName?: string }> = ({
+  containerClassName = '',
+}) => {
   return (
-    <Footer className="bg-white border-t mt-4 border-gray-200 px-6 py-4">
+    <Footer className={`bg-white border-t  border-gray-200 px-6 py-4 ${containerClassName}`}>
       <div className="flex items-center justify-between max-w-7xl mx-auto">
         <div className="text-sm text-gray-600">
           LMS English © {new Date().getFullYear()}. All rights reserved.

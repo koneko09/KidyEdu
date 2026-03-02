@@ -1,4 +1,4 @@
-import { Button, Form, Input, Select, Tag } from 'antd';
+import { Button, Form, Input, Select, Switch, Tag } from 'antd';
 import type { ColumnType } from 'antd/es/table';
 import { BaseDataTable } from '@/components/base-data-table';
 import { ENDPOINTS } from '@/api/endpoint';
@@ -155,19 +155,23 @@ const formContent = (_record: any, mode: 'create' | 'edit' | 'view') => (
       >
         <Input placeholder="Nhập tên vai trò lớp học" />
       </Form.Item>
-    </div>
 
-    <Form.Item
-      name="status"
-      label="Trạng thái"
-      rules={[{ required: true, message: 'Vui lòng chọn trạng thái' }]}
-    >
-      <Select placeholder="Chọn trạng thái" options={CommonStatusOptions} />
-    </Form.Item>
-    <div className="md:col-span-2">
-      <Form.Item name="description" label="Mô tả">
-        <Input.TextArea placeholder="Nhập mô tả" rows={2} />
+      <Form.Item
+        name="status"
+        label="Trạng thái"
+        rules={[{ required: true, message: 'Vui lòng chọn trạng thái' }]}
+      >
+        <Select placeholder="Chọn trạng thái" options={CommonStatusOptions} />
       </Form.Item>
+
+      <Form.Item name="isDefault" label="Vai trò mặc định" valuePropName="checked">
+        <Switch checkedChildren="Có" unCheckedChildren="Không" />
+      </Form.Item>
+      <div className="md:col-span-2">
+        <Form.Item name="description" label="Mô tả">
+          <Input.TextArea placeholder="Nhập mô tả" rows={2} />
+        </Form.Item>
+      </div>
     </div>
   </>
 );

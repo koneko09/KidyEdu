@@ -7,25 +7,41 @@ const getDashboardPath = (role: RequiredRole) => {
   return role === 'admin' ? '/admin/dashboard' : '/user/my-courses';
 };
 
-const resolveCurrentUserRole = async (): Promise<RequiredRole | null> => {
-  const { getAccessToken, getCurrentUser, refreshCurrentUser } = useAuthStore.getState();
+const resolveCurrentUser = async (reload: boolean = false) => {
+  const { accessToken, currentUser, refreshCurrentUser } = useAuthStore.getState();
 
-  const accessToken = getAccessToken();
   if (!accessToken) {
     return null;
   }
 
-  let currentUser = getCurrentUser();
-  if (!currentUser) {
+  let user = currentUser;
+  if (!user || reload) {
     await refreshCurrentUser();
-    currentUser = useAuthStore.getState().getCurrentUser();
+    user = useAuthStore.getState().currentUser;
   }
 
-  if (!currentUser) {
+  return user || null;
+};
+
+const containsClassId = (ids: any, classId: string) => {
+  if (!Array.isArray(ids)) {
+    return false;
+  }
+
+  return ids.some((item) => {
+    const value = item?.id ?? item?.classId ?? item;
+    return String(value) === classId;
+  });
+};
+
+const resolveCurrentUserRole = async (): Promise<RequiredRole | null> => {
+  const user = await resolveCurrentUser();
+
+  if (!user) {
     return null;
   }
 
-  return currentUser?.roleId == null ? 'user' : 'admin';
+  return user?.roleId == null ? 'user' : 'admin';
 };
 
 export const createProtectedLoader = (requiredRole: RequiredRole) => {
@@ -41,4 +57,27 @@ export const createProtectedLoader = (requiredRole: RequiredRole) => {
 
     return null;
   };
+};
+
+export const classDetailLoader = async ({ params }: { params: { classId?: string } }) => {
+  const classId = params.classId;
+
+  if (!classId) {
+    throw redirect('/not-found');
+  }
+
+  const user = await resolveCurrentUser(true);
+
+  if (!user) {
+    throw redirect('/login');
+  }
+
+  const canAccessClass =
+    containsClassId(user?.classOwnerIds, classId) || containsClassId(user?.classJoinIds, classId);
+
+  if (!canAccessClass) {
+    throw redirect('/not-found');
+  }
+
+  return null;
 };

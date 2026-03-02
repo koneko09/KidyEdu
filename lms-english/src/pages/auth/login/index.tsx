@@ -11,37 +11,30 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   const navigate = useNavigate();
-  const {
-    getAccessToken,
-    getCurrentUser,
-    refreshCurrentUser,
-    setAccessToken,
-    setRefreshToken,
-    logout,
-  } = useAuthStore();
+  const { accessToken, currentUser, refreshCurrentUser, setTokens, logout } = useAuthStore();
 
   const getDashboardPath = useCallback((user: any) => {
     return user?.roleId == null ? '/user/dashboard' : '/admin/dashboard';
   }, []);
 
   const redirectByCurrentUser = useCallback(async (): Promise<boolean> => {
-    if (!getAccessToken()) {
+    if (!accessToken) {
       return false;
     }
 
-    let currentUser = getCurrentUser();
-    if (!currentUser) {
+    let user = currentUser;
+    if (!user) {
       await refreshCurrentUser();
-      currentUser = getCurrentUser();
+      user = useAuthStore.getState().currentUser;
     }
 
-    if (currentUser) {
-      navigate(getDashboardPath(currentUser), { replace: true });
+    if (user) {
+      navigate(getDashboardPath(user), { replace: true });
       return true;
     }
 
     return false;
-  }, [getAccessToken, getCurrentUser, refreshCurrentUser, navigate, getDashboardPath]);
+  }, [accessToken, currentUser, refreshCurrentUser, navigate, getDashboardPath]);
 
   const handleWso2Login = useCallback(async () => {
     try {
@@ -78,31 +71,23 @@ export const LoginPage: React.FC = () => {
           return;
         }
 
-        setAccessToken(result.data.data.accessToken);
-        setRefreshToken(result.data.data.refreshToken);
+        setTokens(result.data.data.accessToken, result.data.data.refreshToken);
 
         await refreshCurrentUser();
-        const currentUser = getCurrentUser();
+        const user = useAuthStore.getState().currentUser;
 
-        if (!currentUser) {
+        if (!user) {
           setError('Không lấy được thông tin người dùng hiện tại');
           return;
         }
 
-        navigate(getDashboardPath(currentUser), { replace: true });
+        navigate(getDashboardPath(user), { replace: true });
       } catch (err: any) {
         console.error('Login callback failed:', err);
         setError(err?.message || 'Lỗi đăng nhập');
       }
     },
-    [
-      setAccessToken,
-      setRefreshToken,
-      refreshCurrentUser,
-      getCurrentUser,
-      navigate,
-      getDashboardPath,
-    ]
+    [setTokens, refreshCurrentUser, navigate, getDashboardPath]
   );
 
   useEffect(() => {

@@ -2,11 +2,13 @@ import { Form, Input, Select, DatePicker, Tag } from 'antd';
 import type { ColumnType } from 'antd/es/table';
 import { BaseDataTable } from '@/components/base-data-table';
 import { ENDPOINTS } from '@/api/endpoint';
-import type { PaginationFilter } from '@/lib/types';
+import type { PaginationFilter, PaginationRequest, SelectOption } from '@/lib/types';
 import { FilterType } from '@/lib/enums/filter';
 import { Gender, GenderLabels, UserStatus, UserStatusLabels } from '@/lib/enums/status';
 import { GenderOptions, UserStatusOptions } from '@/lib/constants';
 import dayjs from 'dayjs';
+import { useEffect, useMemo, useState } from 'react';
+import { commonService, notificationService } from '@/api/service';
 
 export const AdminUsersPage = () => {
   return (
@@ -17,7 +19,7 @@ export const AdminUsersPage = () => {
         apiUrl={ENDPOINTS.API_USER}
         columns={columns}
         filters={filters}
-        formContent={formContent}
+        formContent={FormContent}
         formWidth={700}
         visibleCreate={true}
         visibleEdit={true}
@@ -92,8 +94,37 @@ const filters: PaginationFilter[] = [
 ];
 
 // Form content
-const formContent = (_record: any, mode: 'create' | 'edit' | 'view') => (
-  <>
+const FormContent = (_record: any, mode: 'create' | 'edit' | 'view') => {
+  const [roles, setRoles] = useState<any>([]);
+  const roleSelectOptions: SelectOption[] = useMemo(() => {
+    return roles.map((item: any) => {
+      return { label: item.roleName, value: item.id };
+    });
+  }, [roles]);
+
+  useEffect(() => {
+    const fetchRoles = async () => {
+      const request: PaginationRequest = {
+        pageIndex: 1,
+        pageSize: 999,
+      };
+      try {
+        const response = await commonService.getList(ENDPOINTS.API_ROLE, request);
+        if (response.data?.isSuccess === false) {
+          notificationService.error(response.data?.message || 'Lấy danh sách vai trò thất bại');
+          return;
+        }
+        const data = response.data?.data.list || [];
+        setRoles(data);
+      } catch (error: any) {
+        notificationService.error('Không thể tải danh sách vai trò', error?.message);
+      }
+    };
+
+    fetchRoles();
+  }, []);
+
+  return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <Form.Item
         name="userName"
@@ -151,11 +182,20 @@ const formContent = (_record: any, mode: 'create' | 'edit' | 'view') => (
       >
         <Select placeholder="Chọn trạng thái" options={UserStatusOptions} />
       </Form.Item>
+      <div className={mode === 'create' ? 'md:col-span-2' : ''}>
+        <Form.Item
+          name="roleId"
+          label="Vai trò"
+          rules={[{ required: true, message: 'Vui lòng chọn vai trò' }]}
+        >
+          <Select placeholder="Chọn vai trò" options={roleSelectOptions} />
+        </Form.Item>
+      </div>
       <div className="md:col-span-2">
         <Form.Item name="address" label="Địa chỉ">
           <Input.TextArea placeholder="Nhập địa chỉ" rows={2} />
         </Form.Item>
       </div>
     </div>
-  </>
-);
+  );
+};

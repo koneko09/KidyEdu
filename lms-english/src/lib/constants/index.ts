@@ -48,3 +48,22 @@ export const GenderOptions = [
   { value: Gender.FEMALE, label: GenderLabels[Gender.FEMALE] },
   { value: Gender.OTHER, label: GenderLabels[Gender.OTHER] },
 ];
+
+export const CLASS_COLOR_THEMES = [
+  { headerBgClass: 'bg-indigo-700', avatarBgClass: '!bg-indigo-400' },
+  { headerBgClass: 'bg-teal-700', avatarBgClass: '!bg-teal-400' },
+  { headerBgClass: 'bg-rose-700', avatarBgClass: '!bg-rose-400' },
+  { headerBgClass: 'bg-orange-800', avatarBgClass: '!bg-orange-400' },
+  { headerBgClass: 'bg-blue-700', avatarBgClass: '!bg-blue-400' },
+  { headerBgClass: 'bg-violet-700', avatarBgClass: '!bg-violet-400' },
+  { headerBgClass: 'bg-emerald-700', avatarBgClass: '!bg-emerald-400' },
+  { headerBgClass: 'bg-slate-700', avatarBgClass: '!bg-slate-400' },
+  { headerBgClass: 'bg-cyan-700', avatarBgClass: '!bg-cyan-400' },
+  { headerBgClass: 'bg-fuchsia-700', avatarBgClass: '!bg-fuchsia-400' },
+  { headerBgClass: 'bg-amber-700', avatarBgClass: '!bg-amber-400' },
+  { headerBgClass: 'bg-lime-700', avatarBgClass: '!bg-lime-400' },
+  { headerBgClass: 'bg-red-700', avatarBgClass: '!bg-red-400' },
+  { headerBgClass: 'bg-sky-700', avatarBgClass: '!bg-sky-400' },
+  { headerBgClass: 'bg-pink-700', avatarBgClass: '!bg-pink-400' },
+  { headerBgClass: 'bg-green-700', avatarBgClass: '!bg-green-400' },
+];

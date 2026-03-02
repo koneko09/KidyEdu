@@ -9,14 +9,20 @@ import {
 } from '@ant-design/icons';
 import { useAuthStore } from '@/lib/store/auth';
 import { buildLogoutAddress, createLogoutParams } from '@/lib/utils/auth';
+import classNames from 'classnames';
 
 interface HeaderProps {
   onMenuClick: () => void;
+  title?: string;
+  containerClassName?: string;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
-  const { getCurrentUser } = useAuthStore();
-  const user = getCurrentUser();
+export const Header: React.FC<HeaderProps> = ({
+  onMenuClick,
+  title = 'LMS English',
+  containerClassName,
+}) => {
+  const user = useAuthStore((state) => state.currentUser);
 
   const handleLogout = () => {
     const logoutParams = createLogoutParams();
@@ -49,7 +55,12 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   ];
 
   return (
-    <div className="sticky top-0 z-[1] w-full flex items-center px-4 py-2 bg-white h-16 flex items-center justify-between  border-b !border-gray-200">
+    <div
+      className={classNames(
+        'sticky top-0 z-[1] w-full flex items-center px-4 py-2 bg-white h-16 flex items-center justify-between  border-b !border-gray-200 ',
+        containerClassName
+      )}
+    >
       {/* Left section */}
       <div className="flex items-center gap-4">
         <Button
@@ -58,7 +69,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
           onClick={onMenuClick}
           className="md:hidden text-base"
         />
-        <div className="text-lg font-bold text-gray-900 hidden md:block">LMS English</div>
+        <div className="text-lg font-bold text-gray-900 hidden md:block">{title}</div>
       </div>
       {user && (
         <Space size="large" className="flex items-center">
@@ -76,7 +87,9 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
             <Space className="cursor-pointer hover:opacity-80 transition-opacity p-2 rounded-md rounded hover:bg-gray-50">
               <Avatar icon={<UserOutlined />} style={{ backgroundColor: '#1890ff' }} size="small" />
               <div className="hidden sm:block">
-                <div className="text-sm font-medium text-gray-900">{user?.username || 'Admin'}</div>
+                <div className="text-sm font-medium max-w-[116px] text-gray-900 truncate">
+                  {user?.fullName || 'Admin'}
+                </div>
               </div>
             </Space>
           </Dropdown>

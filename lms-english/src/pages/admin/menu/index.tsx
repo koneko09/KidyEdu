@@ -5,7 +5,7 @@ import { ENDPOINTS } from '@/api/endpoint';
 import { commonService } from '@/api/service';
 import { notificationService } from '@/api/service/notification';
 import { ModuleContext } from '@/lib/enums';
-import type { MenuNode, MenuTreeWithContext } from '@/lib/types';
+import type { MenuNode, MenuTreeWithContext, PaginationRequest } from '@/lib/types';
 import { MenuTreeCard } from './components/menu-tree-card';
 import { MenuFormCard } from './components/menu-form-card';
 import { buildIconOptions, flattenMenus, toContextTreeData } from './ultils';
@@ -40,8 +40,12 @@ export const AdminMenuPage = () => {
   };
 
   const fetchMenus = async () => {
+    const request: PaginationRequest = {
+      pageIndex: 1,
+      pageSize: 999,
+    };
     try {
-      const response = await commonService.getList(ENDPOINTS.API_MENU, {});
+      const response = await commonService.getList(ENDPOINTS.API_MENU, request);
       if (response.data?.isSuccess === false) {
         notificationService.error(response.data?.message || 'Lấy danh sách chức năng thất bại');
         return;

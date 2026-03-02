@@ -17,3 +17,7 @@
 .ant-spin-fullscreen {
   z-index: 10000 !important;
 }
+
+.class-detail-tabs .ant-tabs-nav-wrap {
+  margin-left: 20px;
+}

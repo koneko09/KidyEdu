@@ -16,6 +16,7 @@ import { notificationService } from '../api/service/notification';
 import type { PaginationRequest, PaginationFilter, PaginationModel } from '../lib/types';
 import classNames from 'classnames';
 import { formTheme } from '@/theme/common-theme';
+import { convertDateFields } from '@/lib/utils/common';
 
 export interface BaseDataTableProps {
   // Table configuration
@@ -234,7 +235,8 @@ export const BaseDataTable = ({
         const response = await service[getByIdMethod](apiUrl, record.id);
         const data = response.data?.data || response.data;
         setSelectedRecord(data);
-        form.setFieldsValue(data);
+        const convertedData = convertDateFields(data);
+        form.setFieldsValue(convertedData);
       } catch (error: any) {
         notificationService.error('Lỗi khi tải dữ liệu', error.message || undefined);
         setFormVisible(false);
@@ -264,7 +266,8 @@ export const BaseDataTable = ({
         const response = await service[getByIdMethod](apiUrl, record.id);
         const data = response.data?.data || response.data;
         setSelectedRecord(data);
-        form.setFieldsValue(data);
+        const convertedData = convertDateFields(data);
+        form.setFieldsValue(convertedData);
       } catch (error: any) {
         notificationService.error('Lỗi khi tải dữ liệu', error.message || undefined);
         setFormVisible(false);

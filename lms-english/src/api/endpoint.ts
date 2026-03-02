@@ -32,6 +32,10 @@ export const ENDPOINTS = {
   // Learning
   API_LESSON: `/Lesson`,
   API_ASSIGNMENT: `/Assignment`,
+  API_ASSIGNMENT_SETTING: `/AssignmentSetting`,
+  API_QUESTION: `/Question`,
+  API_ADMIN_QUESTION: `/admin/AdminQuestion`,
+  API_REALTIME_QUIZ: `/realtime-quiz`,
 
   // Other
   API_BADGE: `/Badge`,

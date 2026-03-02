@@ -44,7 +44,7 @@ export const HeroSection = () => {
                 <Button
                   size="large"
                   type="primary"
-                  onClick={() => navigate('/login')}
+                  onClick={() => navigate('/register')}
                   className="h-14 px-10 text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 border-0 hover:from-blue-700 hover:to-purple-700 shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300"
                   icon={<RocketOutlined />}
                 >

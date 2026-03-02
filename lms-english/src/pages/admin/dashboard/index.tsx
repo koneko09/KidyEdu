@@ -90,7 +90,7 @@ export const AdminDashboard: FC = () => {
   ];
 
   return (
-    <div className="space-y-6 md:space-y-8">
+    <div className="p-6 space-y-6 md:space-y-8">
       {/* Page Header */}
       <div className="space-y-2">
         <h1 className="text-2xl md:text-4xl font-bold text-gray-900">Dashboard</h1>
