@@ -8,10 +8,7 @@ import { RegisterPage } from '@/pages/auth/register';
 import LogoutPage from '@/pages/auth/logout';
 import AdminLayout from '@/layouts/admin-layout';
 import { AdminDashboard } from '@/pages/admin/dashboard';
-import { AdminCoursesPage } from '@/pages/admin/courses';
-import { AdminStudentsPage } from '@/pages/admin/students';
 import { AdminSettingsPage } from '@/pages/admin/settings';
-import { AdminTeachersPage } from '@/pages/admin/teachers';
 import { AdminUsersPage } from '@/pages/admin/users';
 import { AdminRolesPage } from '@/pages/admin/roles';
 import { AdminClassRolesPage } from '@/pages/admin/class-roles';
@@ -19,18 +16,24 @@ import { AdminActionLogsPage } from '@/pages/admin/action-logs';
 import { AdminSubscriptionPlansPage } from '@/pages/admin/subscription-plans';
 import { AdminMenuPage } from '@/pages/admin/menu';
 import { AdminQuestionsPage } from '@/pages/admin/questions';
+import { AdminModulesPage } from '@/pages/admin/modules';
+import { AdminBadgesPage } from '@/pages/admin/badges';
+import { AdminClassesPage } from '@/pages/admin/classes';
+import { AdminPaymentsPage } from '@/pages/admin/payments';
+import { ProfilePage } from '@/pages/profile';
 import { UserMyCourses } from '@/pages/user/my-courses';
 import { UserClassesPage } from '@/pages/user/classes/index';
 import { UserClassDetailPage } from '@/pages/user/class-detail';
 import { UserAssignments } from '@/pages/user/assignments/index';
-import { UserProfilePage } from '@/pages/user/profile/index';
 import { UserGradesPage } from '@/pages/user/grades/index';
 import { UserQuizHostPage } from '@/pages/user/quiz-host/index';
 import { UserQuizPlayerPage } from '@/pages/user/quiz-player';
 import { UserQuestionsPage } from '@/pages/user/questions';
-import { UserAssignmentEditorPage } from '@/pages/user/assignment-editor';
+import { UserQuizEditorPage } from '@/pages/user/quiz-editor';
+import { UserMeetingPage } from '@/pages/user/meeting';
+import { UserDashboardPage } from '@/pages/user/dashboard';
 import { NotFoundPage, UnauthorizedPage } from '@/pages/error';
-import { classDetailLoader, createProtectedLoader } from './loaders';
+import { classDetailLoader, createProtectedLoader, meetingLessonLoader } from './loaders';
 import UserLayout from '@/layouts/user-layout';
 // Note: old root-level pages were removed; admin-specific pages are imported above
 
@@ -102,18 +105,7 @@ export const router = createBrowserRouter([
         path: 'class-roles',
         element: <AdminClassRolesPage />,
       },
-      {
-        path: 'courses',
-        element: <AdminCoursesPage />,
-      },
-      {
-        path: 'students',
-        element: <AdminStudentsPage />,
-      },
-      {
-        path: 'teachers',
-        element: <AdminTeachersPage />,
-      },
+
       {
         path: 'subscription-plans',
         element: <AdminSubscriptionPlansPage />,
@@ -129,6 +121,26 @@ export const router = createBrowserRouter([
       {
         path: 'questions',
         element: <AdminQuestionsPage />,
+      },
+      {
+        path: 'modules',
+        element: <AdminModulesPage />,
+      },
+      {
+        path: 'badges',
+        element: <AdminBadgesPage />,
+      },
+      {
+        path: 'classes',
+        element: <AdminClassesPage />,
+      },
+      {
+        path: 'payments',
+        element: <AdminPaymentsPage />,
+      },
+      {
+        path: 'profile',
+        element: <ProfilePage />,
       },
       {
         path: 'reports',
@@ -149,7 +161,11 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Navigate to="/user/my-courses" replace />,
+        element: <Navigate to="/user/dashboard" replace />,
+      },
+      {
+        path: 'dashboard',
+        element: <UserDashboardPage />,
       },
       {
         path: 'my-courses',
@@ -166,8 +182,13 @@ export const router = createBrowserRouter([
       },
 
       {
-        path: 'classes/:classId/assignments/:assignmentId',
-        element: <UserAssignmentEditorPage />,
+        path: 'classes/:classId/quiz/:quizId',
+        element: <UserQuizEditorPage />,
+      },
+      {
+        path: 'classes/:classId/lessons/:lessonId',
+        loader: meetingLessonLoader,
+        element: <UserMeetingPage />,
       },
       {
         path: 'assignments',
@@ -179,7 +200,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'profile',
-        element: <UserProfilePage />,
+        element: <ProfilePage contanerProfile="bg-white p-6" />,
       },
       {
         path: 'quiz-host',
@@ -192,6 +213,10 @@ export const router = createBrowserRouter([
       {
         path: 'quiz-play/:sessionId',
         element: <UserQuizPlayerPage />,
+      },
+      {
+        path: 'meeting',
+        element: <UserMeetingPage />,
       },
     ],
   },

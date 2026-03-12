@@ -21,15 +21,19 @@ export function QuizHostCreateSessionForm({
       <Form form={form} layout="vertical" initialValues={QUIZ_HOST_INITIAL_VALUES}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Form.Item
-            name="assignmentId"
-            label="Assignment ID"
-            rules={[{ required: true, message: 'Vui lòng nhập Assignment ID' }]}
+            name="classId"
+            label="Class ID"
+            rules={[{ required: true, message: 'Vui lòng nhập Class ID' }]}
           >
-            <Input placeholder="Nhập AssignmentId" />
+            <Input placeholder="Nhập Class ID" />
           </Form.Item>
 
-          <Form.Item name="timePerQuestionSec" label="Giây mỗi câu">
-            <Input type="number" min={5} />
+          <Form.Item
+            name="questionIds"
+            label="Question IDs (phân cách bằng dấu phẩy)"
+            rules={[{ required: true, message: 'Vui lòng nhập danh sách Question ID' }]}
+          >
+            <Input placeholder="id1,id2,id3" />
           </Form.Item>
 
           <Form.Item name="mode" label="Phiên">

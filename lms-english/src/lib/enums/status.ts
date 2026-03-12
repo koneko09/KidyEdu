@@ -22,8 +22,8 @@ export const UserStatus = {
 export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus];
 
 export const ClassStatus = {
-  OPEN: 0,
-  CLOSED: 1,
+  OPEN: 1,
+  CLOSED: 0,
 } as const;
 
 export type ClassStatus = (typeof ClassStatus)[keyof typeof ClassStatus];

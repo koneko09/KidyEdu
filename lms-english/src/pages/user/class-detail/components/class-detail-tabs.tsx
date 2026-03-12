@@ -2,7 +2,7 @@ import type { FC } from 'react';
 import { Tabs } from 'antd';
 import type { TabsProps } from 'antd';
 
-export type ClassTabKey = 'stream' | 'assignments' | 'requests' | 'people' | 'grades';
+export type ClassTabKey = 'stream' | 'quiz' | 'lessons' | 'requests' | 'people' | 'grades';
 
 interface ClassDetailTabsProps {
   items: TabsProps['items'];

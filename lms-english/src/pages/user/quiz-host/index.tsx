@@ -26,7 +26,6 @@ export const UserQuizHostPage = () => {
     startSession,
     nextQuestion,
     updateAdvanceControl,
-    onApplyStartControl,
   } = useQuizHost();
 
   return (
@@ -60,7 +59,6 @@ export const UserQuizHostPage = () => {
         questionAdvanceMode={questionAdvanceMode}
         startSession={startSession}
         nextQuestion={nextQuestion}
-        onApplyStartControl={onApplyStartControl}
         updateAdvanceControl={updateAdvanceControl}
       />
 

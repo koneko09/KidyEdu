@@ -13,10 +13,10 @@ export const AboutPage: FC = () => {
           Nền tảng toàn diện cho lớp tiếng Anh tiểu học
         </Tag>
         <Title level={1} className="mb-4">
-          Về ClassHub
+          Về KidyEdu
         </Title>
         <Paragraph className="text-gray-600 text-lg max-w-4xl">
-          ClassHub được xây dựng để giải quyết cùng lúc 3 bài toán: giáo viên cần quản lý lớp nhanh,
+          KidyEdu được xây dựng để giải quyết cùng lúc 3 bài toán: giáo viên cần quản lý lớp nhanh,
           học sinh cần trải nghiệm học tập hứng thú, phụ huynh cần theo dõi tiến độ minh bạch. Chúng
           tôi tập trung vào sự đơn giản khi triển khai và hiệu quả chuyển đổi trong học tập hằng
           ngày.
@@ -68,7 +68,7 @@ export const AboutPage: FC = () => {
 
         <Row gutter={[24, 24]} className="mt-10">
           <Col xs={24} lg={14}>
-            <Card title="Vì sao ClassHub phù hợp với trung tâm tiếng Anh?" className="h-full">
+            <Card title="Vì sao KidyEdu phù hợp với trung tâm tiếng Anh?" className="h-full">
               <div className="space-y-3 text-gray-700">
                 <Paragraph className="mb-0">
                   Tập trung vào hành trình vận hành xuyên suốt: thu hút học viên, quản lý lớp, theo

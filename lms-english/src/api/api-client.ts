@@ -6,13 +6,13 @@ import { authService, loadService } from './service';
 export const axiosClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 15000,
+  withCredentials: true,
 });
 
 axiosClient.interceptors.request.use((config) => {
   loadService.start();
 
-  const { accessToken } = useAuthStore.getState();
-  const token = accessToken;
+  const token = useAuthStore.getState().getAccessToken();
 
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
@@ -31,28 +31,21 @@ axiosClient.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      const { refreshToken, setTokens } = useAuthStore.getState();
+      const { setTokens } = useAuthStore.getState();
 
-      if (refreshToken) {
-        try {
-          // Defer import to avoid circular dependency
+      try {
+        const res = await authService.refreshToken();
 
-          const res = await authService.refreshToken({
-            refreshToken,
-          });
-
-          if (res.data.isSuccess) {
-            setTokens(res.data.data.accessToken, res.data.data.refreshToken);
-            return axiosClient(originalRequest);
-          } else {
-            useAuthStore.getState().logout();
-            window.location.href = '/login';
-          }
-        } catch {
-          useAuthStore.getState().logout();
-          window.location.href = '/login';
+        if (res.data.isSuccess && res.data.data?.accessToken) {
+          setTokens(res.data.data.accessToken);
+          return axiosClient(originalRequest);
         }
+      } catch {
+        // handled below
       }
+
+      useAuthStore.getState().logout();
+      window.location.href = '/login';
     }
 
     return Promise.reject(error);

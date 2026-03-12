@@ -8,7 +8,6 @@ export function QuizHostSessionControls({
   questionAdvanceMode,
   startSession,
   nextQuestion,
-  onApplyStartControl,
   updateAdvanceControl,
 }: any) {
   return (
@@ -19,9 +18,6 @@ export function QuizHostSessionControls({
         </Button>
         <Button disabled={!session || !hostCanForceNext} onClick={nextQuestion} loading={loading}>
           Next câu
-        </Button>
-        <Button disabled={!session} onClick={onApplyStartControl} loading={loading}>
-          Cập nhật Start control
         </Button>
         <Button
           disabled={!session}

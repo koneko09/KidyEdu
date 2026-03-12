@@ -4,7 +4,6 @@ export const QUIZ_HOST_INITIAL_VALUES = {
   questionAdvanceMode: 0,
   hostCanForceNext: true,
   allowLateJoin: true,
-  timePerQuestionSec: 20,
 };
 
 export const SESSION_MODE_OPTIONS = [

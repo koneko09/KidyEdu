@@ -1,79 +1,80 @@
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import Cookies from 'js-cookie';
 import { authService } from '@/api/service/auth';
+
+const ACCESS_TOKEN_COOKIE = 'access_token';
+// 1 hour in days for js-cookie
+const ACCESS_TOKEN_EXPIRES = 1 / 24;
 
 interface AuthState {
   currentUser?: any;
   accessToken?: string;
-  refreshToken?: string;
-  isLoggedIn: boolean;
 
   // Actions
-  setTokens: (accessToken: string, refreshToken?: string) => void;
+  getAccessToken: () => string | undefined;
+  setTokens: (accessToken: string) => void;
   setCurrentUser: (user: any) => void;
   refreshCurrentUser: () => Promise<void>;
+  getCurrentUser: () => Promise<any | undefined>;
   logout: () => void;
 }
 
-const AUTH_STORE_KEY = 'auth-store';
+export const useAuthStore = create<AuthState>()((set, get) => ({
+  currentUser: undefined,
+  accessToken: undefined,
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set, get) => ({
-      currentUser: undefined,
-      accessToken: undefined,
-      refreshToken: undefined,
-      isLoggedIn: false,
-
-      setTokens: (accessToken, refreshToken) => {
-        set({
-          accessToken,
-          refreshToken,
-          isLoggedIn: true,
-        });
-      },
-
-      setCurrentUser: (user) => {
-        set({ currentUser: user });
-      },
-
-      refreshCurrentUser: async () => {
-        try {
-          const token = get().accessToken;
-          if (!token) return;
-
-          const response = await authService.getCurrentUser();
-          const data = response.data;
-
-          if (data) {
-            set({ currentUser: data, isLoggedIn: true });
-          }
-        } catch (error) {
-          console.error('Failed to refresh user:', error);
-          get().logout();
-        }
-      },
-
-      logout: () => {
-        set({
-          accessToken: undefined,
-          refreshToken: undefined,
-          currentUser: undefined,
-          isLoggedIn: false,
-        });
-      },
-    }),
-    {
-      name: AUTH_STORE_KEY,
-      storage: createJSONStorage(() => localStorage),
-
-      // chỉ persist data, không persist function
-      partialize: (state) => ({
-        accessToken: state.accessToken,
-        refreshToken: state.refreshToken,
-        currentUser: state.currentUser,
-        isLoggedIn: state.isLoggedIn,
-      }),
+  getAccessToken: () => {
+    const memToken = get().accessToken;
+    if (memToken) return memToken;
+    const cookieToken = Cookies.get(ACCESS_TOKEN_COOKIE);
+    if (cookieToken) {
+      set({ accessToken: cookieToken });
     }
-  )
-);
+    return cookieToken;
+  },
+
+  setTokens: (accessToken) => {
+    Cookies.set(ACCESS_TOKEN_COOKIE, accessToken, { expires: ACCESS_TOKEN_EXPIRES });
+    set({ accessToken });
+  },
+
+  setCurrentUser: (user) => {
+    set({ currentUser: user });
+  },
+
+  refreshCurrentUser: async () => {
+    try {
+      const token = get().getAccessToken();
+      if (!token) return;
+
+      const response = await authService.getCurrentUser();
+      const data = response.data;
+
+      if (data) {
+        set({ currentUser: data });
+      }
+    } catch (error) {
+      console.error('Failed to refresh user:', error);
+      get().logout();
+    }
+  },
+
+  getCurrentUser: async () => {
+    const token = get().getAccessToken();
+    if (!token) return undefined;
+
+    const user = get().currentUser;
+    if (user) return user;
+
+    await get().refreshCurrentUser();
+    return get().currentUser;
+  },
+
+  logout: () => {
+    Cookies.remove(ACCESS_TOKEN_COOKIE);
+    set({
+      accessToken: undefined,
+      currentUser: undefined,
+    });
+  },
+}));

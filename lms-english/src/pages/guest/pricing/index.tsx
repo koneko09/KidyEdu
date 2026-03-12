@@ -76,7 +76,7 @@ export const GuestPricingPage: FC = () => {
             Chọn gói phù hợp cho lớp học của bạn
           </Title>
           <Paragraph className="text-gray-600 text-lg max-w-3xl mx-auto">
-            Từ giáo viên cá nhân đến trung tâm nhiều cơ sở, ClassHub cung cấp lộ trình mở rộng rõ
+            Từ giáo viên cá nhân đến trung tâm nhiều cơ sở, KidyEdu cung cấp lộ trình mở rộng rõ
             ràng để bạn bắt đầu nhanh và tối ưu chi phí vận hành.
           </Paragraph>
         </div>

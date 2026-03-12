@@ -6,7 +6,7 @@ import { authService } from '@/api/service/auth';
 export const LogoutPage: React.FC = () => {
   const calledRef = useRef(false);
   const navigate = useNavigate();
-  const { refreshToken, accessToken, logout } = useAuthStore();
+  const { accessToken, logout } = useAuthStore();
 
   useEffect(() => {
     if (calledRef.current) return;
@@ -18,7 +18,6 @@ export const LogoutPage: React.FC = () => {
 
         await authService.logout({
           accessToken,
-          refreshToken,
         });
         navigate('/login');
       } catch (err) {
@@ -27,7 +26,7 @@ export const LogoutPage: React.FC = () => {
     };
 
     handleLogout();
-  }, [refreshToken, logout, navigate, accessToken]);
+  }, [logout, navigate, accessToken]);
 
   return <></>;
 };

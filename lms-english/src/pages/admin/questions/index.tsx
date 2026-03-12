@@ -72,8 +72,21 @@ const QuestionFormFields = ({ mode }: { mode: 'create' | 'edit' | 'view' }) => {
       return;
     }
 
-    if (questionType === QuestionType.TEXT) {
-      form.setFieldValue('answers', []);
+    if (questionType === QuestionType.SHORT_ANSWER) {
+      form.setFieldValue(
+        'answers',
+        currentAnswers.map((a: any) => ({ ...a, isCorrect: true }))
+      );
+      previousQuestionTypeRef.current = questionType;
+      return;
+    }
+
+    if (previousType === QuestionType.SHORT_ANSWER) {
+      const reset = currentAnswers.map((a: any) => ({ ...a, isCorrect: false }));
+      form.setFieldValue(
+        'answers',
+        questionType === QuestionType.SINGLE ? ensureSingleTypeAnswers(reset) : reset
+      );
       previousQuestionTypeRef.current = questionType;
       return;
     }
@@ -122,7 +135,15 @@ const QuestionFormFields = ({ mode }: { mode: 'create' | 'edit' | 'view' }) => {
           <Input.TextArea rows={3} placeholder="Nhập nội dung câu hỏi" />
         </Form.Item>
       </div>
-
+      <div className="md:col-span-2">
+        <Form.Item
+          name="explanation"
+          label="Giải thích"
+          rules={[{ required: true, message: 'Vui lòng nhập nội dung giải thích' }]}
+        >
+          <Input.TextArea rows={3} placeholder="Nhập nội dung giải thích" />
+        </Form.Item>
+      </div>
       <Form.Item
         name="type"
         label="Loại câu hỏi"
@@ -143,58 +164,63 @@ const QuestionFormFields = ({ mode }: { mode: 'create' | 'edit' | 'view' }) => {
         <Input />
       </Form.Item>
 
-      {questionType !== QuestionType.TEXT && (
-        <Form.List
-          name="answers"
-          rules={[
-            {
-              validator: async (_, value) => {
-                if (questionType !== QuestionType.SINGLE && questionType !== QuestionType.MULTI) {
-                  return;
-                }
+      <Form.List
+        name="answers"
+        rules={[
+          {
+            validator: async (_, value) => {
+              const answerList = (value || []).map((answer: any) => ({
+                content: answer?.content,
+                isCorrect: Boolean(answer?.isCorrect),
+              }));
 
-                const answerList = (value || []).map((answer: any) => ({
-                  content: answer?.content,
-                  isCorrect: Boolean(answer?.isCorrect),
-                }));
+              if (questionType === QuestionType.SHORT_ANSWER) {
+                if (answerList.length < 1) throw new Error('Vui lòng nhập ít nhất 1 đáp án');
+                return;
+              }
 
-                if (answerList.length < 2) {
-                  throw new Error('Vui lòng nhập tối thiểu 2 đáp án');
-                }
+              if (questionType !== QuestionType.SINGLE && questionType !== QuestionType.MULTI) {
+                return;
+              }
 
-                const hasCorrectAnswer = answerList.some((answer: any) => answer?.isCorrect);
-                if (!hasCorrectAnswer) {
-                  throw new Error('Vui lòng chọn ít nhất 1 đáp án đúng');
-                }
-              },
+              if (answerList.length < 2) {
+                throw new Error('Vui lòng nhập tối thiểu 2 đáp án');
+              }
+
+              const hasCorrectAnswer = answerList.some((answer: any) => answer?.isCorrect);
+              if (!hasCorrectAnswer) {
+                throw new Error('Vui lòng chọn ít nhất 1 đáp án đúng');
+              }
             },
-          ]}
-        >
-          {(fields, { add, remove }, { errors }) => (
-            <div className="space-y-3 md:col-span-2">
-              {errors.length > 0 && <div className="text-red-500 text-sm ">{errors[0]}</div>}
+          },
+        ]}
+      >
+        {(fields, { add, remove }, { errors }) => (
+          <div className="space-y-3 md:col-span-2">
+            {errors.length > 0 && <div className="text-red-500 text-sm ">{errors[0]}</div>}
 
-              {fields.map((field, index) => (
-                <div key={field.key} className="bg-gray-100 rounded p-4 space-y-2">
-                  <div className="flex items-center justify-between ">
-                    <strong>Câu trả lời {index + 1}</strong>
-                    {mode !== 'view' && questionType !== QuestionType.TRUE_FALSE && (
-                      <Button danger type="text" onClick={() => remove(field.name)}>
-                        Xóa
-                      </Button>
-                    )}
-                  </div>
+            {fields.map((field, index) => (
+              <div key={field.key} className="bg-gray-100 rounded p-4 space-y-2">
+                <div className="flex items-center justify-between ">
+                  <strong>Câu trả lời {index + 1}</strong>
+                  {mode !== 'view' && questionType !== QuestionType.TRUE_FALSE && (
+                    <Button danger type="text" onClick={() => remove(field.name)}>
+                      Xóa
+                    </Button>
+                  )}
+                </div>
 
-                  <div className="flex flex-wrap gap-4">
-                    <Form.Item
-                      name={[field.name, 'content']}
-                      label="Nội dung đáp án"
-                      className="flex-1"
-                      rules={[{ required: true, message: 'Vui lòng nhập nội dung đáp án' }]}
-                    >
-                      <Input placeholder="Nhập nội dung đáp án" />
-                    </Form.Item>
+                <div className="flex flex-wrap gap-4">
+                  <Form.Item
+                    name={[field.name, 'content']}
+                    label="Nội dung đáp án"
+                    className="flex-1"
+                    rules={[{ required: true, message: 'Vui lòng nhập nội dung đáp án' }]}
+                  >
+                    <Input placeholder="Nhập nội dung đáp án" />
+                  </Form.Item>
 
+                  {questionType !== QuestionType.SHORT_ANSWER && (
                     <Form.Item
                       label="Đáp án đúng"
                       name={[field.name, 'isCorrect']}
@@ -211,18 +237,24 @@ const QuestionFormFields = ({ mode }: { mode: 'create' | 'edit' | 'view' }) => {
                         }}
                       />
                     </Form.Item>
-                  </div>
+                  )}
                 </div>
-              ))}
-              {mode !== 'view' && questionType !== QuestionType.TRUE_FALSE && (
-                <Button type="dashed" onClick={() => add({ isCorrect: false })} block>
-                  Thêm câu trả lời
-                </Button>
-              )}
-            </div>
-          )}
-        </Form.List>
-      )}
+              </div>
+            ))}
+            {mode !== 'view' && questionType !== QuestionType.TRUE_FALSE && (
+              <Button
+                type="dashed"
+                onClick={() =>
+                  add({ isCorrect: questionType === QuestionType.SHORT_ANSWER ? true : false })
+                }
+                block
+              >
+                Thêm câu trả lời
+              </Button>
+            )}
+          </div>
+        )}
+      </Form.List>
     </div>
   );
 };

@@ -40,14 +40,14 @@ const AdminLayout: React.FC = () => {
   };
 
   return (
-    <Layout className="min-h-screen bg-gray-50 flex flex-col">
+    <Layout className="h-screen bg-gray-50 flex flex-col overflow-hidden">
       {contextHolder}
       <AppScrollTop />
       {/* Header */}
-      <Header onMenuClick={handleSidebarToggle} />
+      <Header headerAdmin={true} onMenuClick={handleSidebarToggle} />
 
       {/* Main Layout */}
-      <Layout className="flex-1">
+      <Layout className="flex-1 overflow-hidden">
         {/* Sidebar - Desktop only */}
         {!isMobile && <Sidebar collapsed={collapsed} isDrawer={false} />}
 
@@ -57,12 +57,12 @@ const AdminLayout: React.FC = () => {
         )}
 
         {/* Content */}
-        <Layout className="flex flex-col min-h-[calc(100vh-64px)]">
-          <MainContent contentClassName="p-6 flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto bg-gray-50">
+          <MainContent contentClassName="p-6">
             <Outlet />
           </MainContent>
           <AppFooter />
-        </Layout>
+        </div>
       </Layout>
     </Layout>
   );

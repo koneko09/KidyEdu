@@ -1,6 +1,6 @@
 import { Result, Button } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import type { FC } from 'react';
+import { useEffect, type FC } from 'react';
 import { useAuthStore } from '@/lib/store/auth';
 
 export const UnauthorizedPage: FC = () => {
@@ -23,7 +23,12 @@ export const UnauthorizedPage: FC = () => {
 export const NotFoundPage: FC = () => {
   const navigate = useNavigate();
   const currentUser = useAuthStore((state) => state.currentUser);
+  const getCurrentUser = useAuthStore((state) => state.getCurrentUser);
   const redirectPath = currentUser?.roleId == null ? '/' : '/admin/dashboard';
+
+  useEffect(() => {
+    void getCurrentUser();
+  }, [getCurrentUser]);
 
   return (
     <Result

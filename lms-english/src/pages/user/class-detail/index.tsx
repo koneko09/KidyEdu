@@ -5,7 +5,8 @@ import { ENDPOINTS } from '@/api/endpoint';
 import { ClassDetailTabs, type ClassTabKey } from './components/class-detail-tabs';
 import { ClassDetailBanner } from './components/class-detail-banner';
 import { StreamTab } from './components/stream-tab/index';
-import { AssignmentsTab } from './components/assignments-tab/index';
+import { QuizTab } from './components/quiz-tab/index';
+import { LessonTab } from './components/lesson-tab';
 import { PeopleTab } from './components/people-tab/index';
 import { GradesTab } from './components/grades-tab';
 import { RequestsTab } from './components/requests-tab/index';
@@ -15,7 +16,8 @@ export const UserClassDetailPage: FC = () => {
   const [searchParams] = useSearchParams();
   const tabFromQuery = searchParams.get('tab') as ClassTabKey | null;
   const [activeTab, setActiveTab] = useState<ClassTabKey>(
-    tabFromQuery === 'assignments' ||
+    tabFromQuery === 'quiz' ||
+      tabFromQuery === 'lessons' ||
       tabFromQuery === 'stream' ||
       tabFromQuery === 'requests' ||
       tabFromQuery === 'people' ||
@@ -57,8 +59,12 @@ export const UserClassDetailPage: FC = () => {
         label: 'Bảng tin',
       },
       {
-        key: 'assignments' as ClassTabKey,
-        label: 'Bài tập trên lớp',
+        key: 'quiz' as ClassTabKey,
+        label: 'Quiz',
+      },
+      {
+        key: 'lessons' as ClassTabKey,
+        label: 'Buổi học',
       },
       {
         key: 'requests' as ClassTabKey,
@@ -81,8 +87,11 @@ export const UserClassDetailPage: FC = () => {
       case 'stream':
         return <StreamTab classroom={classroom} onClassroomUpdate={fetchData} />;
 
-      case 'assignments':
-        return <AssignmentsTab classId={classId} />;
+      case 'quiz':
+        return <QuizTab classId={classId} />;
+
+      case 'lessons':
+        return <LessonTab classId={classId} />;
 
       case 'people':
         return <PeopleTab classId={classId} />;

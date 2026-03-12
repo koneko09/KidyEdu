@@ -6,8 +6,8 @@ import { useAuthStore } from '@/lib/store/auth';
 
 export interface RealtimeSessionView {
   sessionId: string;
-  assignmentId: string;
-  assignmentTitle?: string;
+  classId: string;
+  sessionTitle?: string;
   hostFullName?: string;
   status: number;
   currentQuestionIndex: number;
@@ -53,8 +53,8 @@ const buildHubUrl = () => {
 
 export const realtimeQuizService = {
   createSession(request: {
-    assignmentId: string;
-    timePerQuestionSec?: number;
+    classId: string;
+    questionIds: string[];
     allowLateJoin?: boolean;
     mode?: number;
     startMode?: number;
@@ -63,10 +63,6 @@ export const realtimeQuizService = {
     hostCanForceNext?: boolean;
   }) {
     return axiosClient.post<RealtimeSessionView>(`${url}/sessions`, request);
-  },
-
-  getActiveSessions(classId: string) {
-    return axiosClient.get<RealtimeSessionView[]>(`${url}/classes/${classId}/sessions`);
   },
 
   joinSession(sessionId: string) {
@@ -81,19 +77,6 @@ export const realtimeQuizService = {
     return axiosClient.post(`${url}/sessions/${sessionId}/next`);
   },
 
-  updateStartControl(
-    sessionId: string,
-    request: {
-      startMode: number;
-      scheduledStartAt?: string | null;
-    }
-  ) {
-    return axiosClient.patch<RealtimeSessionView>(
-      `${url}/sessions/${sessionId}/start-control`,
-      request
-    );
-  },
-
   updateAdvanceControl(
     sessionId: string,
     request: {
@@ -102,7 +85,7 @@ export const realtimeQuizService = {
       isAutoAdvancePaused: boolean;
     }
   ) {
-    return axiosClient.patch<RealtimeSessionView>(
+    return axiosClient.post<RealtimeSessionView>(
       `${url}/sessions/${sessionId}/advance-control`,
       request
     );
@@ -123,7 +106,7 @@ export const realtimeQuizService = {
   createHubConnection(): HubConnection {
     return new HubConnectionBuilder()
       .withUrl(buildHubUrl(), {
-        accessTokenFactory: () => useAuthStore.getState().accessToken ?? '',
+        accessTokenFactory: () => useAuthStore.getState().getAccessToken() ?? '',
       })
       .withAutomaticReconnect()
       .build();

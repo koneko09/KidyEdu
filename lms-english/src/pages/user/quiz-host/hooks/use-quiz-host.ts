@@ -36,20 +36,19 @@ export function useQuizHost() {
     setLeaderboard,
   });
 
-  const { createSession, startSession, nextQuestion, updateAdvanceControl, onApplyStartControl } =
-    useQuizHostActions({
-      form,
-      session,
-      startMode,
-      setSession,
-      setQuestion,
-      setLeaderboard,
-      setLoading,
-      setStartMode,
-      setQuestionAdvanceMode,
-      setAutoAdvancePaused,
-      setHostCanForceNext,
-    });
+  const { createSession, startSession, nextQuestion, updateAdvanceControl } = useQuizHostActions({
+    form,
+    session,
+    startMode,
+    setSession,
+    setQuestion,
+    setLeaderboard,
+    setLoading,
+    setStartMode,
+    setQuestionAdvanceMode,
+    setAutoAdvancePaused,
+    setHostCanForceNext,
+  });
 
   return {
     form,
@@ -69,6 +68,5 @@ export function useQuizHost() {
     startSession,
     nextQuestion,
     updateAdvanceControl,
-    onApplyStartControl,
   };
 }

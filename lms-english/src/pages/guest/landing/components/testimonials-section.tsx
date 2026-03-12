@@ -39,7 +39,7 @@ export const TestimonialsSection = () => {
             Được yêu thích bởi giáo viên tiếng Anh tiểu học
           </Title>
           <Paragraph className="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
-            Xem những gì thầy cô giáo tiếng Anh và các em học sinh nói về ClassHub
+            Xem những gì thầy cô giáo tiếng Anh và các em học sinh nói về KidyEdu
           </Paragraph>
 
           {/* Trust Stats */}

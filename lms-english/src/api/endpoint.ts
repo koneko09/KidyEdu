@@ -27,17 +27,22 @@ export const ENDPOINTS = {
 
   // Class Management
   API_CLASS: `/Class`,
+  API_CLASS_MANAGEMENT: `/ClassManagement`,
   API_CLASS_ROLE: `/ClassRole`,
 
   // Learning
   API_LESSON: `/Lesson`,
+  API_LESSON_ATTENDANCE: `/LessonAttendance`,
   API_ASSIGNMENT: `/Assignment`,
   API_ASSIGNMENT_SETTING: `/AssignmentSetting`,
   API_QUESTION: `/Question`,
   API_ADMIN_QUESTION: `/admin/AdminQuestion`,
+  API_QUIZ_SESSION: `/QuizSession`,
   API_REALTIME_QUIZ: `/realtime-quiz`,
 
   // Other
   API_BADGE: `/Badge`,
   API_PAYMENT: `/Payment`,
+  API_ADMIN_CLASS: `/admin/AdminClass`,
+  API_FILE_STORAGE: `/FileStorage`,
 } as const;

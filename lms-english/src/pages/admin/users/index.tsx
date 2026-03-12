@@ -1,14 +1,25 @@
-import { Form, Input, Select, DatePicker, Tag } from 'antd';
+import { Form, Image, Input, Select, DatePicker, Tag, Upload } from 'antd';
 import type { ColumnType } from 'antd/es/table';
+import type { UploadFile, RcFile } from 'antd/es/upload';
+import { PlusOutlined, UserOutlined } from '@ant-design/icons';
 import { BaseDataTable } from '@/components/base-data-table';
 import { ENDPOINTS } from '@/api/endpoint';
+import { getMinioUrl } from '@/lib/utils/minio';
 import type { PaginationFilter, PaginationRequest, SelectOption } from '@/lib/types';
 import { FilterType } from '@/lib/enums/filter';
 import { Gender, GenderLabels, UserStatus, UserStatusLabels } from '@/lib/enums/status';
 import { GenderOptions, UserStatusOptions } from '@/lib/constants';
 import dayjs from 'dayjs';
 import { useEffect, useMemo, useState } from 'react';
-import { commonService, notificationService } from '@/api/service';
+import { commonService, notificationService, userService } from '@/api/service';
+
+const getBase64 = (file: RcFile): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = (err) => reject(err);
+  });
 
 export const AdminUsersPage = () => {
   return (
@@ -17,13 +28,28 @@ export const AdminUsersPage = () => {
       <BaseDataTable
         tableName="người dùng"
         apiUrl={ENDPOINTS.API_USER}
+        service={userService}
         columns={columns}
         filters={filters}
-        formContent={FormContent}
+        formContent={(record, mode) => <FormContent record={record} mode={mode} />}
         formWidth={700}
         visibleCreate={true}
         visibleEdit={true}
         visibleDelete={true}
+        transformBeforeSubmit={(values) => {
+          const fd = new FormData();
+          for (const [key, val] of Object.entries(values)) {
+            if (val == null) continue;
+            if (val instanceof File) {
+              fd.append(key, val);
+            } else if (typeof (val as any)?.toISOString === 'function') {
+              fd.append(key, (val as any).toISOString());
+            } else {
+              fd.append(key, String(val));
+            }
+          }
+          return fd;
+        }}
       />
     </div>
   );
@@ -93,14 +119,30 @@ const filters: PaginationFilter[] = [
   },
 ];
 
-// Form content
-const FormContent = (_record: any, mode: 'create' | 'edit' | 'view') => {
+// Form content — must be a proper React component so hooks are scoped to it
+const FormContent = ({ record, mode }: { record: any; mode: 'create' | 'edit' | 'view' }) => {
+  const form = Form.useFormInstance();
   const [roles, setRoles] = useState<any>([]);
+  const [avatarFileList, setAvatarFileList] = useState<UploadFile[]>(() => {
+    const url = getMinioUrl(record?.avatar);
+    return url ? [{ uid: '-1', name: 'avatar', status: 'done' as const, url }] : [];
+  });
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewImage, setPreviewImage] = useState('');
+
   const roleSelectOptions: SelectOption[] = useMemo(() => {
     return roles.map((item: any) => {
       return { label: item.roleName, value: item.id };
     });
   }, [roles]);
+
+  const handlePreview = async (file: UploadFile) => {
+    if (!file.url && !file.preview) {
+      file.preview = await getBase64(file.originFileObj as RcFile);
+    }
+    setPreviewImage(file.url ?? (file.preview as string));
+    setPreviewOpen(true);
+  };
 
   useEffect(() => {
     const fetchRoles = async () => {
@@ -126,6 +168,76 @@ const FormContent = (_record: any, mode: 'create' | 'edit' | 'view') => {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* Avatar — full width */}
+      <div className="md:col-span-2 flex justify-center mb-2">
+        {/* Đăng ký field avatarFile ẩn để form.validateFields() trả về giá trị */}
+        <Form.Item name="avatarFile" style={{ display: 'none' }}>
+          <input type="text" />
+        </Form.Item>
+
+        {mode === 'view' ? (
+          getMinioUrl(record?.avatar) ? (
+            <img
+              src={getMinioUrl(record?.avatar)}
+              alt="avatar"
+              className="rounded-full object-cover"
+              style={{ width: 80, height: 80 }}
+            />
+          ) : (
+            <div
+              className="rounded-full bg-gray-100 flex items-center justify-center text-gray-400"
+              style={{ width: 80, height: 80, fontSize: 36 }}
+            >
+              <UserOutlined />
+            </div>
+          )
+        ) : (
+          <>
+            <Upload
+              listType="picture-circle"
+              fileList={avatarFileList}
+              maxCount={1}
+              accept="image/*"
+              onPreview={handlePreview}
+              beforeUpload={(file) => {
+                setAvatarFileList([
+                  {
+                    uid: file.uid,
+                    name: file.name,
+                    status: 'done',
+                    originFileObj: file,
+                  },
+                ]);
+                form.setFieldValue('avatarFile', file);
+                return false;
+              }}
+              onRemove={() => {
+                setAvatarFileList([]);
+                form.setFieldValue('avatarFile', null);
+              }}
+            >
+              {avatarFileList.length === 0 && (
+                <button type="button" style={{ border: 0, background: 'none' }}>
+                  <PlusOutlined />
+                  <div style={{ marginTop: 8, fontSize: 12 }}>Ảnh</div>
+                </button>
+              )}
+            </Upload>
+            {previewImage && (
+              <Image
+                wrapperStyle={{ display: 'none' }}
+                preview={{
+                  visible: previewOpen,
+                  onVisibleChange: (v) => setPreviewOpen(v),
+                  afterOpenChange: (v) => !v && setPreviewImage(''),
+                }}
+                src={previewImage}
+              />
+            )}
+          </>
+        )}
+      </div>
+
       <Form.Item
         name="userName"
         label="Tên đăng nhập"

@@ -54,7 +54,7 @@ export const UserQuizPlayerPage = () => {
         // Minimal session state for display
         setSession({
           sessionId,
-          assignmentId: '',
+          classId: '',
           status: 1,
           currentQuestionIndex: 0,
           totalQuestions: 0,

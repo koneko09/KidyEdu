@@ -1,7 +1,7 @@
 export const QuestionType = {
   SINGLE: 0,
   MULTI: 1,
-  TEXT: 2,
+  SHORT_ANSWER: 2,
   TRUE_FALSE: 3,
 } as const;
 

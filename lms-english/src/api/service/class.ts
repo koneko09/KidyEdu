@@ -8,50 +8,50 @@ export const classService = {
   },
 
   open(classId: any) {
-    return axiosClient.post(`${ENDPOINTS.API_CLASS}/${classId}/open`);
+    return axiosClient.post(`${ENDPOINTS.API_CLASS_MANAGEMENT}/${classId}/open`);
   },
 
   close(classId: any) {
-    return axiosClient.post(`${ENDPOINTS.API_CLASS}/${classId}/close`);
+    return axiosClient.post(`${ENDPOINTS.API_CLASS_MANAGEMENT}/${classId}/close`);
   },
 
   joinByCode(joinCode: string): Promise<any> {
-    return axiosClient.post(`${ENDPOINTS.API_CLASS}/join-by-code/${joinCode}`);
+    return axiosClient.post(`${ENDPOINTS.API_CLASS_MANAGEMENT}/join-by-code/${joinCode}`);
   },
 
   renewJoinCode(classId: string): Promise<any> {
-    return axiosClient.post(`${ENDPOINTS.API_CLASS}/${classId}/renew-join-code`);
+    return axiosClient.post(`${ENDPOINTS.API_CLASS_MANAGEMENT}/${classId}/renew-join-code`);
   },
 
   getParticipants(classId: string): Promise<any> {
-    return axiosClient.get(`${ENDPOINTS.API_CLASS}/${classId}/participants`);
+    return axiosClient.get(`${ENDPOINTS.API_CLASS_MANAGEMENT}/${classId}/participants`);
   },
 
   getPendingRequests(classId: string): Promise<any> {
-    return axiosClient.get(`${ENDPOINTS.API_CLASS}/${classId}/join-requests/pending`);
+    return axiosClient.get(`${ENDPOINTS.API_CLASS_MANAGEMENT}/${classId}/join-requests/pending`);
   },
 
   approveJoinRequest(requestId: string): Promise<any> {
-    return axiosClient.post(`${ENDPOINTS.API_CLASS}/join-requests/approve`, {
+    return axiosClient.post(`${ENDPOINTS.API_CLASS_MANAGEMENT}/join-requests/approve`, {
       requestId,
     });
   },
 
   rejectJoinRequest(requestId: string): Promise<any> {
-    return axiosClient.post(`${ENDPOINTS.API_CLASS}/join-requests/reject`, {
+    return axiosClient.post(`${ENDPOINTS.API_CLASS_MANAGEMENT}/join-requests/reject`, {
       requestId,
     });
   },
 
   removeMember(classId: string, userId: string): Promise<any> {
-    return axiosClient.post(`${ENDPOINTS.API_CLASS}/remove-member`, {
+    return axiosClient.post(`${ENDPOINTS.API_CLASS_MANAGEMENT}/remove-member`, {
       classId,
       userId,
     });
   },
 
   assignMemberRole(classId: string, userId: string, classRoleId: string): Promise<any> {
-    return axiosClient.post(`${ENDPOINTS.API_CLASS}/assign-member-role`, {
+    return axiosClient.post(`${ENDPOINTS.API_CLASS_MANAGEMENT}/assign-member-role`, {
       classId,
       userId,
       classRoleId,

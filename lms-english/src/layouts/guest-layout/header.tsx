@@ -1,6 +1,6 @@
 import { Button, Dropdown, Layout, Space } from 'antd';
 import { MenuOutlined, RocketOutlined } from '@ant-design/icons';
-import { useState, type FC } from 'react';
+import { useEffect, useState, type FC } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/lib/store/auth';
 
@@ -21,6 +21,11 @@ export const HeaderSection: FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const currentUser = useAuthStore((state) => state.currentUser);
+  const getCurrentUser = useAuthStore((state) => state.getCurrentUser);
+
+  useEffect(() => {
+    void getCurrentUser();
+  }, [getCurrentUser]);
 
   const dashboardPath = currentUser?.roleId == null ? '/user/dashboard' : '/admin/dashboard';
   const displayName =
@@ -64,7 +69,7 @@ export const HeaderSection: FC = () => {
       >
         <Link to="/" className="flex items-center gap-2 text-gray-900 font-bold text-lg">
           <RocketOutlined className="text-blue-600" />
-          <span>ClassHub</span>
+          <span>KidyEdu</span>
         </Link>
 
         <div className="hidden lg:block space-x-6">

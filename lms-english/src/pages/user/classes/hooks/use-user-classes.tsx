@@ -4,12 +4,13 @@ import { ENDPOINTS } from '@/api/endpoint';
 import { classService } from '@/api/service/class';
 import { commonService, notificationService } from '@/api/service';
 import { useAuthStore } from '@/lib/store/auth';
-import { ClassListType } from '@/lib/enums/class';
+import { ClassListType, JoinType } from '@/lib/enums/class';
+import { useNavigate } from 'react-router-dom';
 
 export const useUserClasses = () => {
   const currentUser = useAuthStore((state) => state.currentUser);
-  const refreshCurrentUser = useAuthStore((state) => state.refreshCurrentUser);
-
+  const getCurrentUser = useAuthStore((state) => state.getCurrentUser);
+  const navigate = useNavigate();
   const [joinClasses, setJoinClasses] = useState<any[] | null>(null);
   const [ownedClasses, setOwnedClasses] = useState<any[]>([]);
   const [createOpen, setCreateOpen] = useState(false);
@@ -39,10 +40,12 @@ export const useUserClasses = () => {
   };
 
   useEffect(() => {
+    void getCurrentUser();
+
     (async () => {
       await fetchClassesByType(ClassListType.OWNER);
     })();
-  }, []);
+  }, [getCurrentUser]);
 
   useEffect(() => {
     const isJoinTab = activeTab === ClassListType.JOIN.toString();
@@ -65,7 +68,7 @@ export const useUserClasses = () => {
 
       notificationService.success('Tạo lớp học thành công.');
       await fetchClassesByType(ClassListType.OWNER);
-      await refreshCurrentUser();
+      await getCurrentUser();
     } catch (error: any) {
       notificationService.error(error?.response?.data?.message || 'Tạo lớp học thất bại.');
     }
@@ -90,7 +93,7 @@ export const useUserClasses = () => {
 
       notificationService.success('Cập nhật lớp học thành công.');
       setEditingClassData(null);
-      await refreshCurrentUser();
+      await getCurrentUser();
       await fetchClassesByType(ClassListType.OWNER);
     } catch (error: any) {
       notificationService.error(error?.response?.data?.message || 'Cập nhật lớp học thất bại.');
@@ -104,9 +107,11 @@ export const useUserClasses = () => {
         notificationService.error(response.data?.message || 'Không thể tham gia lớp học.');
         return;
       }
-
+      if (response.data?.data?.classJoinType == JoinType.AUTO_APPROVE) {
+        navigate(`/user/classes/${response.data?.data?.classId}`);
+      }
       notificationService.success(response.data?.message || 'Tham gia lớp học thành công.');
-      await refreshCurrentUser();
+      await getCurrentUser();
       await fetchClassesByType(ClassListType.JOIN);
     } catch (error: any) {
       notificationService.error(error?.response?.data?.message || 'Không thể tham gia lớp học.');
@@ -133,7 +138,7 @@ export const useUserClasses = () => {
       notificationService.success('Đã xoá lớp học.');
       setConfirmDeleteOpen(false);
       setDeleteClassId(null);
-      await refreshCurrentUser();
+      await getCurrentUser();
       await fetchClassesByType(ClassListType.OWNER);
     } catch (error: any) {
       notificationService.error(error?.response?.data?.message || 'Xóa lớp học thất bại.');

@@ -26,7 +26,7 @@ export const ContactPage: FC = () => {
         </Tag>
         <Title level={1}>Liên hệ tư vấn</Title>
         <Paragraph className="text-gray-600 text-lg max-w-3xl">
-          Đội ngũ ClassHub hỗ trợ từ tư vấn gói dịch vụ, chuẩn hóa quy trình vận hành lớp học đến
+          Đội ngũ KidyEdu hỗ trợ từ tư vấn gói dịch vụ, chuẩn hóa quy trình vận hành lớp học đến
           onboarding giáo viên. Bạn để lại nhu cầu, chúng tôi phản hồi sớm nhất.
         </Paragraph>
 
@@ -88,9 +88,9 @@ export const ContactPage: FC = () => {
             <Space direction="vertical" size={16} className="w-full">
               <Card title="Kênh hỗ trợ nhanh" className="shadow-sm">
                 <Space direction="vertical" className="w-full">
-                  <Text>Email: support@classhub.vn</Text>
+                  <Text>Email: support@KidyEdu.vn</Text>
                   <Text>Hotline: 1900 xxxx (8h00 - 20h00)</Text>
-                  <Text>Zalo OA: ClassHub Vietnam</Text>
+                  <Text>Zalo OA: KidyEdu Vietnam</Text>
                 </Space>
               </Card>
               <Card title="Thời gian phản hồi" className="shadow-sm">
@@ -109,7 +109,7 @@ export const ContactPage: FC = () => {
         <Row gutter={[24, 24]} className="mt-6">
           <Col xs={24} md={8}>
             <Card title="Email hỗ trợ" className="h-full">
-              <Text>support@classhub.vn</Text>
+              <Text>support@KidyEdu.vn</Text>
             </Card>
           </Col>
           <Col xs={24} md={8}>
@@ -126,7 +126,7 @@ export const ContactPage: FC = () => {
 
         <div className="mt-10 p-8 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-600 text-white">
           <Title level={3} className="!text-white mb-2">
-            Muốn trải nghiệm ClassHub trước khi quyết định?
+            Muốn trải nghiệm KidyEdu trước khi quyết định?
           </Title>
           <Paragraph className="!text-blue-100 mb-6">
             Bạn có thể bắt đầu bằng gói miễn phí, sau đó nâng cấp linh hoạt khi quy mô lớp học tăng.

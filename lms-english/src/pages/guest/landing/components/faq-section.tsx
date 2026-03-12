@@ -6,7 +6,7 @@ const { Title, Paragraph } = Typography;
 const faqs = [
   {
     key: '1',
-    label: 'ClassHub có miễn phí không?',
+    label: 'KidyEdu có miễn phí không?',
     children: (
       <Paragraph className="text-gray-700">
         Có! Bạn có thể dùng miễn phí với tối đa 3 lớp học và 50 học sinh. Không cần thẻ tín dụng,
@@ -19,14 +19,14 @@ const faqs = [
     label: 'Tôi có cần biết công nghệ để sử dụng không?',
     children: (
       <Paragraph className="text-gray-700">
-        Hoàn toàn không! ClassHub được thiết kế để ai cũng dùng được. Chỉ cần biết dùng điện thoại
+        Hoàn toàn không! KidyEdu được thiết kế để ai cũng dùng được. Chỉ cần biết dùng điện thoại
         hoặc máy tính là đủ. Học sinh lớp 6 cũng dùng được.
       </Paragraph>
     ),
   },
   {
     key: '3',
-    label: 'Các em tiểu học có thích học bằng ClassHub không?',
+    label: 'Các em tiểu học có thích học bằng KidyEdu không?',
     children: (
       <Paragraph className="text-gray-700">
         Các em rất thích! Quiz giống như game, ai nhanh nhất sẽ được điểm cao. Có huy hiệu thưởng,
@@ -39,7 +39,7 @@ const faqs = [
     label: 'Tôi có thể dùng trên điện thoại không?',
     children: (
       <Paragraph className="text-gray-700">
-        Được ạ! ClassHub hoạt động tốt trên điện thoại, máy tính bảng và laptop. Học sinh có thể làm
+        Được ạ! KidyEdu hoạt động tốt trên điện thoại, máy tính bảng và laptop. Học sinh có thể làm
         bài mọi lúc mọi nơi. Giáo viên có thể chấm bài ngay trên điện thoại.
       </Paragraph>
     ),
@@ -115,7 +115,7 @@ export const FAQSection = () => {
             Vẫn còn câu hỏi?
           </Title>
           <Paragraph className="text-gray-600 mb-4">
-            Liên hệ với chúng tôi qua email <strong>support@classhub.vn</strong> hoặc gọi{' '}
+            Liên hệ với chúng tôi qua email <strong>support@KidyEdu.vn</strong> hoặc gọi{' '}
             <strong>1900 xxxx</strong>
           </Paragraph>
           <Paragraph className="text-sm text-gray-500">

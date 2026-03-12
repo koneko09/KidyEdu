@@ -4,7 +4,7 @@ import type { PaginationFilter } from '@/lib/types';
 export const QUESTION_TYPE_OPTIONS = [
   { value: QuestionType.SINGLE, label: 'Một đáp án' },
   { value: QuestionType.MULTI, label: 'Nhiều đáp án' },
-  { value: QuestionType.TEXT, label: 'Tự luận' },
+  { value: QuestionType.SHORT_ANSWER, label: 'Điền đáp án ngắn' },
   { value: QuestionType.TRUE_FALSE, label: 'Đúng / Sai' },
 ];
 
@@ -28,9 +28,9 @@ export const QuestionTypeMeta: Record<string, any> = {
     text: 'Chọn nhiều đáp án',
     color: 'purple',
   },
-  [QuestionType.TEXT]: {
-    key: QuestionType.TEXT,
-    text: 'Tự luận',
+  [QuestionType.SHORT_ANSWER]: {
+    key: QuestionType.SHORT_ANSWER,
+    text: 'Điền đáp án ngắn',
     color: 'green',
   },
   [QuestionType.TRUE_FALSE]: {

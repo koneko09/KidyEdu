@@ -17,6 +17,7 @@ interface SidebarProps {
   menuThemeCustom?: ThemeConfig;
   containerSideClassName?: string;
   containerDrawerClassName?: string;
+  containerMenuClassName?: string;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -26,6 +27,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   menuThemeCustom = menuTheme,
   containerSideClassName,
   containerDrawerClassName,
+  containerMenuClassName,
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -93,7 +95,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             mode="inline"
             selectedKeys={selectedKeys}
             items={renderMenuItems}
-            className=" !bg-gray-100   !border-none transition-all duration-300"
+            className={classNames(
+              ' !bg-gray-100 !border-none transition-all duration-300',
+              containerMenuClassName
+            )}
             onClick={handleMenuClick}
           />
         </ConfigProvider>
@@ -108,7 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       collapsed={collapsed}
       width={250}
       className={classNames(
-        '!bg-gray-100  text-gray-900 overflow-y-auto overflow-x-hidden h-[calc(100vh-64px)] sticky top-0 left-0 border-r !border-gray-200 transition-all duration-300',
+        '!bg-gray-100  px-2 text-gray-900 overflow-y-auto overflow-x-hidden h-[calc(100vh-64px)] sticky top-0 left-0 border-r !border-gray-200 transition-all duration-300',
         containerSideClassName
       )}
     >
@@ -117,7 +122,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           mode="inline"
           selectedKeys={selectedKeys}
           items={renderMenuItems}
-          className=" !bg-gray-100 px-2 !mx-2 !mt-4 !border-none transition-all duration-300"
+          className={classNames(
+            ' !bg-gray-100 px-2  !mt-4 !border-none transition-all duration-300',
+            containerMenuClassName
+          )}
           onClick={handleMenuClick}
         />
       </ConfigProvider>

@@ -14,7 +14,7 @@ export const CTASection = () => {
           Sẵn sàng dạy tiếng Anh vui hơn?
         </Title>
         <Paragraph className="text-xl mb-10 text-blue-100">
-          Tham gia hàng nghìn giáo viên tiếng Anh tiểu học đang dùng ClassHub để các em học vui và
+          Tham gia hàng nghìn giáo viên tiếng Anh tiểu học đang dùng KidyEdu để các em học vui và
           hiệu quả hơn
         </Paragraph>
         <Button

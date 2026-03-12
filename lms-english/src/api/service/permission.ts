@@ -4,6 +4,10 @@ import axiosClient from '@/api/api-client';
 export const permissionService = {
   url: ENDPOINTS.API_PERMISSION,
 
+  initPermissions(): Promise<any> {
+    return axiosClient.post(`${this.url}/init`);
+  },
+
   getAllPermissions(): Promise<any> {
     return axiosClient.get(`${this.url}/get-all-permissions`);
   },

@@ -10,19 +10,29 @@ import {
 import { useAuthStore } from '@/lib/store/auth';
 import { buildLogoutAddress, createLogoutParams } from '@/lib/utils/auth';
 import classNames from 'classnames';
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 interface HeaderProps {
   onMenuClick: () => void;
   title?: string;
   containerClassName?: string;
+  headerAdmin?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   onMenuClick,
-  title = 'LMS English',
+  title = 'Kidy Edu',
   containerClassName,
+  headerAdmin = false,
 }) => {
   const user = useAuthStore((state) => state.currentUser);
+  const getCurrentUser = useAuthStore((state) => state.getCurrentUser);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    void getCurrentUser();
+  }, [getCurrentUser]);
 
   const handleLogout = () => {
     const logoutParams = createLogoutParams();
@@ -36,6 +46,9 @@ export const Header: React.FC<HeaderProps> = ({
       key: 'profile',
       icon: <UserOutlined className="text-sm" />,
       label: 'Hồ sơ của tôi',
+      onClick: () => {
+        navigate(`${headerAdmin ? '/admin/profile' : '/user/profile'}`);
+      },
     },
     {
       key: 'settings',

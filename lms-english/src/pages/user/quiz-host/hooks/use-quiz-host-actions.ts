@@ -23,13 +23,17 @@ export function useQuizHostActions({
 
   const createSession = async () => {
     const values = await form.validateFields();
-    const assignmentId = values.assignmentId?.trim();
+    const classId = values.classId?.trim();
+    const questionIds = (values.questionIds ?? '')
+      .split(',')
+      .map((s: string) => s.trim())
+      .filter(Boolean);
 
     try {
       setLoading(true);
       const result = await realtimeQuizService.createSession({
-        assignmentId,
-        timePerQuestionSec: values.timePerQuestionSec,
+        classId,
+        questionIds,
         allowLateJoin: values.allowLateJoin,
         mode: values.mode,
         startMode: values.startMode,
@@ -94,27 +98,6 @@ export function useQuizHostActions({
     }
   };
 
-  const updateStartControl = async (nextStartMode: number, scheduledStartAt?: string | null) => {
-    if (!session?.sessionId) {
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const result = await realtimeQuizService.updateStartControl(session.sessionId, {
-        startMode: nextStartMode,
-        scheduledStartAt,
-      });
-      setSession(result.data);
-      setStartMode(result.data.startMode ?? nextStartMode);
-      message.success('Đã cập nhật chế độ bắt đầu.');
-    } catch {
-      message.error('Không thể cập nhật chế độ bắt đầu.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const updateAdvanceControl = async (
     nextMode: number,
     nextHostCanForceNext: boolean,
@@ -143,26 +126,11 @@ export function useQuizHostActions({
     }
   };
 
-  const onApplyStartControl = async () => {
-    if (startMode === 1) {
-      const value = form.getFieldValue('scheduledStartAt');
-      if (!value) {
-        message.warning('Bạn cần chọn thời gian tự động bắt đầu.');
-        return;
-      }
-      await updateStartControl(1, dayjs(value).toISOString());
-      return;
-    }
-
-    await updateStartControl(0, null);
-  };
-
   return {
     createSession,
     startSession,
     nextQuestion,
     updateAdvanceControl,
-    onApplyStartControl,
     refreshLeaderboard,
   };
 }

@@ -1,5 +1,8 @@
 import { redirect } from 'react-router-dom';
 import { useAuthStore } from '@/lib/store/auth';
+import axiosClient from '@/api/api-client';
+import { ENDPOINTS } from '@/api/endpoint';
+import { LessonStatus } from '@/lib/enums';
 
 type RequiredRole = 'admin' | 'user';
 
@@ -7,19 +10,15 @@ const getDashboardPath = (role: RequiredRole) => {
   return role === 'admin' ? '/admin/dashboard' : '/user/my-courses';
 };
 
-const resolveCurrentUser = async (reload: boolean = false) => {
-  const { accessToken, currentUser, refreshCurrentUser } = useAuthStore.getState();
+const resolveCurrentUser = async () => {
+  const { getAccessToken, getCurrentUser } = useAuthStore.getState();
+  const accessToken = getAccessToken();
 
   if (!accessToken) {
     return null;
   }
 
-  let user = currentUser;
-  if (!user || reload) {
-    await refreshCurrentUser();
-    user = useAuthStore.getState().currentUser;
-  }
-
+  const user = await getCurrentUser();
   return user || null;
 };
 
@@ -44,6 +43,15 @@ const resolveCurrentUserRole = async (): Promise<RequiredRole | null> => {
   return user?.roleId == null ? 'user' : 'admin';
 };
 
+export const profileLoader = async () => {
+  const user = await resolveCurrentUser();
+
+  if (!user) {
+    throw redirect('/login');
+  }
+  return user;
+};
+
 export const createProtectedLoader = (requiredRole: RequiredRole) => {
   return async () => {
     const role = await resolveCurrentUserRole();
@@ -66,7 +74,7 @@ export const classDetailLoader = async ({ params }: { params: { classId?: string
     throw redirect('/not-found');
   }
 
-  const user = await resolveCurrentUser(true);
+  const user = await resolveCurrentUser();
 
   if (!user) {
     throw redirect('/login');
@@ -80,4 +88,52 @@ export const classDetailLoader = async ({ params }: { params: { classId?: string
   }
 
   return null;
+};
+
+export const meetingLessonLoader = async ({
+  params,
+}: {
+  params: { classId?: string; lessonId?: string };
+}) => {
+  const classId = params.classId?.trim();
+  const lessonId = params.lessonId?.trim();
+
+  if (!classId || !lessonId) {
+    throw redirect('/not-found');
+  }
+
+  const user = await resolveCurrentUser();
+  if (!user) {
+    throw redirect('/login');
+  }
+
+  const canAccessClass =
+    containsClassId(user?.classOwnerIds, classId) || containsClassId(user?.classJoinIds, classId);
+
+  if (!canAccessClass) {
+    throw redirect('/not-found');
+  }
+
+  try {
+    const response = await axiosClient.get(
+      `${ENDPOINTS.API_LESSON}/${encodeURIComponent(lessonId)}`
+    );
+    console.log(response.data);
+
+    const isSuccess = response?.data?.isSuccess;
+    const lesson = response?.data?.data;
+
+    if (
+      !isSuccess ||
+      !lesson ||
+      String(lesson.classId) !== classId ||
+      lesson.status !== LessonStatus.LIVE
+    ) {
+      throw redirect('/not-found');
+    }
+
+    return lesson;
+  } catch {
+    throw redirect('/not-found');
+  }
 };

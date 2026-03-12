@@ -11,7 +11,7 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   const navigate = useNavigate();
-  const { accessToken, currentUser, refreshCurrentUser, setTokens, logout } = useAuthStore();
+  const { accessToken, setTokens, logout, getCurrentUser } = useAuthStore();
 
   const getDashboardPath = useCallback((user: any) => {
     return user?.roleId == null ? '/user/dashboard' : '/admin/dashboard';
@@ -22,11 +22,7 @@ export const LoginPage: React.FC = () => {
       return false;
     }
 
-    let user = currentUser;
-    if (!user) {
-      await refreshCurrentUser();
-      user = useAuthStore.getState().currentUser;
-    }
+    const user = await getCurrentUser();
 
     if (user) {
       navigate(getDashboardPath(user), { replace: true });
@@ -34,7 +30,7 @@ export const LoginPage: React.FC = () => {
     }
 
     return false;
-  }, [accessToken, currentUser, refreshCurrentUser, navigate, getDashboardPath]);
+  }, [accessToken, getCurrentUser, navigate, getDashboardPath]);
 
   const handleWso2Login = useCallback(async () => {
     try {
@@ -71,10 +67,8 @@ export const LoginPage: React.FC = () => {
           return;
         }
 
-        setTokens(result.data.data.accessToken, result.data.data.refreshToken);
-
-        await refreshCurrentUser();
-        const user = useAuthStore.getState().currentUser;
+        setTokens(result.data.data.accessToken);
+        const user = await getCurrentUser();
 
         if (!user) {
           setError('Không lấy được thông tin người dùng hiện tại');
@@ -87,7 +81,7 @@ export const LoginPage: React.FC = () => {
         setError(err?.message || 'Lỗi đăng nhập');
       }
     },
-    [setTokens, refreshCurrentUser, navigate, getDashboardPath]
+    [setTokens, getCurrentUser, navigate, getDashboardPath]
   );
 
   useEffect(() => {

@@ -12,7 +12,7 @@ export const FooterSection = () => {
           <Col xs={24} md={6}>
             <div className="flex items-center gap-2 mb-4">
               <RocketOutlined className="text-2xl text-blue-400" />
-              <span className="text-lg font-bold text-white">ClassHub</span>
+              <span className="text-lg font-bold text-white">KidyEdu</span>
             </div>
             <Paragraph className="text-gray-400 text-sm mb-4">
               Hệ thống quản lý lớp học tiếng Anh tiểu học. Quiz vui như game, huy hiệu động lực, phụ
@@ -31,7 +31,7 @@ export const FooterSection = () => {
             </div>
 
             <Space direction="vertical" size="small" className="text-gray-400 text-sm">
-              <Text className="text-gray-400">📧 support@classhub.vn</Text>
+              <Text className="text-gray-400">📧 support@kidyedu.vn</Text>
               <Text className="text-gray-400">📞 1900 xxxx (8h - 20h)</Text>
               <Text className="text-gray-400">📍 Hà Nội, Việt Nam</Text>
             </Space>
@@ -108,7 +108,7 @@ export const FooterSection = () => {
         <Divider className="bg-gray-700" />
 
         <div className="flex justify-between items-center flex-wrap gap-4">
-          <Text className="text-gray-500 text-sm">ClassHub ©2026. Tất cả quyền được bảo lưu.</Text>
+          <Text className="text-gray-500 text-sm">KidyEdu ©2026. Tất cả quyền được bảo lưu.</Text>
           <Space className="text-gray-400">
             <Text className="cursor-pointer hover:text-white transition">Facebook</Text>
             <Text className="cursor-pointer hover:text-white transition">Twitter</Text>
