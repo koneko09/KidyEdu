@@ -1,5 +1,7 @@
 import { QuizSessionMode, QuizSessionStartMode } from '@/lib/enums';
-import { Checkbox, DatePicker, Form, Input, Select } from 'antd';
+import { Checkbox, DatePicker, Form, Input, Select, Typography } from 'antd';
+
+const { Text } = Typography;
 
 const QUIZ_MODE_OPTIONS = [
   { value: QuizSessionMode.LIVE, label: 'Trực tiếp (Live)' },
@@ -54,19 +56,102 @@ export const QuizForm = ({ form, isView }: QuizFormProps) => {
         </Form.Item>
 
         {startMode === QuizSessionStartMode.AUTO && (
-          <Form.Item
-            name="scheduledStartAt"
-            label="Thời điểm bắt đầu tự động"
-            rules={[{ required: true, message: 'Vui lòng chọn thời gian' }]}
-            className="md:col-span-2"
-          >
-            <DatePicker
-              showTime
-              format="DD/MM/YYYY HH:mm"
-              placeholder="Chọn ngày giờ"
-              className="w-full"
-            />
-          </Form.Item>
+          <>
+            <Form.Item
+              name="scheduledStartAt"
+              label="Thời điểm bắt đầu tự động"
+              rules={[{ required: true, message: 'Vui lòng chọn thời gian bắt đầu' }]}
+              className="md:col-span-2"
+            >
+              <DatePicker
+                showTime
+                format="DD/MM/YYYY HH:mm"
+                placeholder="Chọn ngày giờ bắt đầu quiz"
+                className="w-full"
+                onChange={() => {
+                  form.validateFields(['lobbyOpenAt', 'joinCloseAt']);
+                }}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="lobbyOpenAt"
+              label={
+                <span>
+                  Mở phòng chờ lúc{' '}
+                  <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>
+                    (tuỳ chọn – học viên vào trước giờ quiz)
+                  </Text>
+                </span>
+              }
+              rules={[
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (!value) return Promise.resolve();
+                    const scheduled = getFieldValue('scheduledStartAt');
+                    if (scheduled && value.isSameOrAfter(scheduled)) {
+                      return Promise.reject('Thời điểm mở phòng chờ phải trước giờ bắt đầu');
+                    }
+                    const joinClose = getFieldValue('joinCloseAt');
+                    if (joinClose && value.isSameOrAfter(joinClose)) {
+                      return Promise.reject('Thời điểm mở phòng chờ phải trước giờ đóng tham gia');
+                    }
+                    return Promise.resolve();
+                  },
+                }),
+              ]}
+            >
+              <DatePicker
+                showTime
+                format="DD/MM/YYYY HH:mm"
+                placeholder="Chọn thời điểm mở lobby"
+                className="w-full"
+                onChange={() => {
+                  form.validateFields(['joinCloseAt']);
+                }}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="joinCloseAt"
+              label={
+                <span>
+                  Đóng tham gia lúc{' '}
+                  <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>
+                    (tuỳ chọn – sau giờ này không ai vào được)
+                  </Text>
+                </span>
+              }
+              rules={[
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (!value) return Promise.resolve();
+                    const scheduled = getFieldValue('scheduledStartAt');
+                    if (scheduled && value.isAfter(scheduled)) {
+                      return Promise.reject(
+                        'Thời điểm đóng tham gia phải trước hoặc bằng giờ bắt đầu'
+                      );
+                    }
+                    const lobbyOpen = getFieldValue('lobbyOpenAt');
+                    if (lobbyOpen && value.isSameOrBefore(lobbyOpen)) {
+                      return Promise.reject('Thời điểm đóng tham gia phải sau giờ mở phòng chờ');
+                    }
+                    return Promise.resolve();
+                  },
+                }),
+              ]}
+            >
+              <DatePicker
+                showTime
+                format="DD/MM/YYYY HH:mm"
+                placeholder="Chọn thời điểm đóng tham gia"
+                className="w-full"
+                onChange={() => {
+                  form.validateFields(['lobbyOpenAt']);
+                }}
+              />
+            </Form.Item>
+          </>
         )}
       </div>
 

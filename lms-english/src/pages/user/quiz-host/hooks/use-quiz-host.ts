@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Form } from 'antd';
 
+import { QuizSessionStartMode } from '@/lib/enums/quiz';
 import { useQuizHostRealtime } from './use-quiz-host-realtime';
 import { useQuizHostActions } from './use-quiz-host-actions';
 
@@ -10,7 +11,7 @@ export function useQuizHost() {
   const [question, setQuestion] = useState<any>(null);
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const [startMode, setStartMode] = useState(0);
+  const [startMode, setStartMode] = useState(QuizSessionStartMode.MANUAL);
   const [questionAdvanceMode, setQuestionAdvanceMode] = useState(0);
   const [autoAdvancePaused, setAutoAdvancePaused] = useState(false);
   const [hostCanForceNext, setHostCanForceNext] = useState(true);
@@ -32,6 +33,7 @@ export function useQuizHost() {
 
   useQuizHostRealtime({
     sessionId: session?.sessionId,
+    setSession,
     setQuestion,
     setLeaderboard,
   });
@@ -39,7 +41,6 @@ export function useQuizHost() {
   const { createSession, startSession, nextQuestion, updateAdvanceControl } = useQuizHostActions({
     form,
     session,
-    startMode,
     setSession,
     setQuestion,
     setLeaderboard,

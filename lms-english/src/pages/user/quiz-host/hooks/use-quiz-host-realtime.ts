@@ -1,15 +1,13 @@
 import { useEffect } from 'react';
-import { message } from 'antd';
 
-import { realtimeQuizService } from '@/api/service/realtime-quiz';
+import { buildHubUrl, signalRHub } from '@/api/service/hub';
+import { HUB_ENDPOINTS } from '@/api/endpoint';
 
-export function useQuizHostRealtime({ sessionId, setQuestion, setLeaderboard }: any) {
+export function useQuizHostRealtime({ sessionId, setSession, setQuestion, setLeaderboard }: any) {
   useEffect(() => {
-    if (!sessionId) {
-      return;
-    }
+    if (!sessionId) return;
 
-    const connection = realtimeQuizService.createHubConnection();
+    const connection = signalRHub.createConnection(buildHubUrl(HUB_ENDPOINTS.QUIZ_SESSION));
 
     connection.on('QuestionStarted', (payload: any) => {
       setQuestion(payload.question);
@@ -19,17 +17,20 @@ export function useQuizHostRealtime({ sessionId, setQuestion, setLeaderboard }: 
       setLeaderboard(payload);
     });
 
+    connection.on('SessionStatusChanged', (payload: { sessionId: string; status: number }) => {
+      if (payload.sessionId === sessionId) {
+        setSession((prev: any) => (prev ? { ...prev, status: payload.status } : prev));
+      }
+    });
+
     connection
       .start()
-      .then(async () => {
-        await connection.invoke('JoinSessionGroup', sessionId);
-      })
-      .catch(() => {
-        message.error('Không thể kết nối realtime.');
-      });
+      .then(() => connection.invoke('JoinSessionGroup', sessionId))
+      .catch(() => {});
 
     return () => {
-      connection.stop();
+      void connection.invoke('LeaveSessionGroup', sessionId).catch(() => {});
+      void connection.stop();
     };
-  }, [sessionId, setLeaderboard, setQuestion]);
+  }, [sessionId, setLeaderboard, setQuestion, setSession]);
 }

@@ -1,4 +1,15 @@
-import { Button, Card, Space } from 'antd';
+import { Button, Card, Space, Tag } from 'antd';
+
+import { QuizSessionStatus } from '@/lib/enums/status';
+
+const STATUS_LABEL: Record<number, { text: string; color: string }> = {
+  [QuizSessionStatus.Scheduled]: { text: 'Đã lên lịch', color: 'default' },
+  [QuizSessionStatus.Lobby]: { text: 'Phòng chờ', color: 'blue' },
+  [QuizSessionStatus.Running]: { text: 'Đang chạy', color: 'green' },
+  [QuizSessionStatus.Paused]: { text: 'Tạm dừng', color: 'orange' },
+  [QuizSessionStatus.Ended]: { text: 'Đã kết thúc', color: 'red' },
+  [QuizSessionStatus.Cancelled]: { text: 'Đã hủy', color: 'default' },
+};
 
 export function QuizHostSessionControls({
   session,
@@ -10,10 +21,32 @@ export function QuizHostSessionControls({
   nextQuestion,
   updateAdvanceControl,
 }: any) {
+  const status: number | undefined = session?.status;
+  const statusInfo = status !== undefined ? STATUS_LABEL[status] : undefined;
+  const canStart =
+    !!session &&
+    status !== undefined &&
+    status !== QuizSessionStatus.Running &&
+    status !== QuizSessionStatus.Ended &&
+    status !== QuizSessionStatus.Cancelled;
+
   return (
-    <Card title="3. Điều khiển phiên" className="!rounded-2xl">
+    <Card
+      title={
+        <Space>
+          <span>3. Điều khiển phiên</span>
+          {statusInfo && <Tag color={statusInfo.color}>{statusInfo.text}</Tag>}
+          {status === QuizSessionStatus.Lobby && session?.scheduledStartAt && (
+            <span className="text-sm text-gray-500">
+              Bắt đầu lúc: {new Date(session.scheduledStartAt).toLocaleString('vi-VN')}
+            </span>
+          )}
+        </Space>
+      }
+      className="!rounded-2xl"
+    >
       <Space wrap>
-        <Button type="primary" disabled={!session} onClick={startSession} loading={loading}>
+        <Button type="primary" disabled={!canStart} onClick={startSession} loading={loading}>
           Start phiên
         </Button>
         <Button disabled={!session || !hostCanForceNext} onClick={nextQuestion} loading={loading}>

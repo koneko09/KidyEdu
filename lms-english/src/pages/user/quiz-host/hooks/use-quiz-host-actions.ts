@@ -2,11 +2,11 @@ import { message } from 'antd';
 import dayjs from 'dayjs';
 
 import { realtimeQuizService } from '@/api/service/realtime-quiz';
+import { QuizSessionStartMode } from '@/lib/enums/quiz';
 
 export function useQuizHostActions({
   form,
   session,
-  startMode,
   setSession,
   setQuestion,
   setLeaderboard,
@@ -38,8 +38,16 @@ export function useQuizHostActions({
         mode: values.mode,
         startMode: values.startMode,
         scheduledStartAt:
-          values.startMode === 1 && values.scheduledStartAt
+          values.startMode === QuizSessionStartMode.AUTO && values.scheduledStartAt
             ? dayjs(values.scheduledStartAt).toISOString()
+            : undefined,
+        lobbyOpenAt:
+          values.startMode === QuizSessionStartMode.AUTO && values.lobbyOpenAt
+            ? dayjs(values.lobbyOpenAt).toISOString()
+            : undefined,
+        joinCloseAt:
+          values.startMode === QuizSessionStartMode.AUTO && values.joinCloseAt
+            ? dayjs(values.joinCloseAt).toISOString()
             : undefined,
         questionAdvanceMode: values.questionAdvanceMode,
         hostCanForceNext: values.hostCanForceNext,

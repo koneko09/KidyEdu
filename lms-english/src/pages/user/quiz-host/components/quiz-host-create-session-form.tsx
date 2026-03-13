@@ -1,5 +1,6 @@
 import { Button, Card, DatePicker, Form, Input, Select, Switch } from 'antd';
 
+import { QuizSessionStartMode } from '@/lib/enums/quiz';
 import {
   ADVANCE_MODE_OPTIONS,
   QUIZ_HOST_INITIAL_VALUES,
@@ -48,10 +49,20 @@ export function QuizHostCreateSessionForm({
             <Select onChange={(value) => setStartMode(value)} options={START_MODE_OPTIONS} />
           </Form.Item>
 
-          {startMode === 1 && (
-            <Form.Item name="scheduledStartAt" label="Thời điểm tự động bắt đầu">
-              <DatePicker showTime className="w-full" format="DD/MM/YYYY HH:mm" />
-            </Form.Item>
+          {startMode === QuizSessionStartMode.AUTO && (
+            <>
+              <Form.Item name="scheduledStartAt" label="Thời điểm tự động bắt đầu">
+                <DatePicker showTime className="w-full" format="DD/MM/YYYY HH:mm" />
+              </Form.Item>
+
+              <Form.Item name="lobbyOpenAt" label="Mở phòng chờ lúc">
+                <DatePicker showTime className="w-full" format="DD/MM/YYYY HH:mm" />
+              </Form.Item>
+
+              <Form.Item name="joinCloseAt" label="Đóng tham gia lúc (tùy chọn)">
+                <DatePicker showTime className="w-full" format="DD/MM/YYYY HH:mm" />
+              </Form.Item>
+            </>
           )}
 
           <Form.Item name="questionAdvanceMode" label="Cách chuyển câu">

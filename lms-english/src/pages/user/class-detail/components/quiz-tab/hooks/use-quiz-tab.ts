@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { ENDPOINTS } from '@/api/endpoint';
+import { ENDPOINTS, HUB_ENDPOINTS } from '@/api/endpoint';
 import { commonService, notificationService } from '@/api/service';
+import { buildHubUrl, signalRHub } from '@/api/service/hub';
 import { FilterOperator, FilterType } from '@/lib/enums/filter';
 
 export const useQuizTab = ({ classId }: any) => {
@@ -17,10 +18,14 @@ export const useQuizTab = ({ classId }: any) => {
   const currentRequestRef = useRef<any>({
     pageIndex: 1,
     pageSize: 20,
+    orderByColumn: 'LobbyOpenAt',
+    orderByType: 'DESC',
   });
   const [requestSnapshot, setRequestSnapshot] = useState<any>({
     pageIndex: 1,
     pageSize: 20,
+    orderByColumn: 'LobbyOpenAt',
+    orderByType: 'DESC',
   });
 
   const fetchQuizSessions = useCallback(
@@ -71,6 +76,34 @@ export const useQuizTab = ({ classId }: any) => {
   useEffect(() => {
     fetchQuizSessions(currentRequestRef.current);
   }, [fetchQuizSessions]);
+
+  // Lắng nghe sự kiện SignalR để cập nhật trạng thái session trong list
+  useEffect(() => {
+    if (!classId) return;
+
+    const connection = signalRHub.createConnection(buildHubUrl(HUB_ENDPOINTS.QUIZ_SESSION));
+
+    connection.on('SessionStatusChanged', (payload: { sessionId: string; status: number }) => {
+      setQuizSessions((prev) =>
+        prev.map((s) => (s.id === payload.sessionId ? { ...s, status: payload.status } : s))
+      );
+    });
+
+    connection
+      .start()
+      .then(() => connection.invoke('JoinClassGroup', classId))
+      .catch(() => {});
+
+    return () => {
+      void connection.invoke('LeaveClassGroup', classId).catch(() => {});
+      void connection.stop();
+    };
+  }, [classId]);
+
+  const handleJoin = (record: any) => {
+    if (!record?.id) return;
+    navigate(`/user/quiz-play/${record.id}`);
+  };
 
   const handleDelete = (id: string) => {
     setDeleteId(id);
@@ -170,6 +203,7 @@ export const useQuizTab = ({ classId }: any) => {
     deleteOpen,
     resetKey,
     requestSnapshot,
+    handleJoin,
     handleDelete,
     handleConfirmDelete,
     openCreatePage,

@@ -55,3 +55,13 @@ export const GenderLabels = {
   [Gender.FEMALE]: 'Nữ',
   [Gender.OTHER]: 'Khác',
 } as const;
+
+export const QuizSessionStatus = {
+  Scheduled: 0,
+  Lobby: 1,
+  Running: 2,
+  Paused: 3,
+  Ended: 4,
+  Cancelled: 5,
+} as const;
+export type QuizSessionStatus = (typeof QuizSessionStatus)[keyof typeof QuizSessionStatus];

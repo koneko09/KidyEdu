@@ -61,6 +61,8 @@ export const useQuizEditorData = ({ form, classId, quizId, isCreate, currentUser
     form.setFieldsValue({
       ...data,
       scheduledStartAt: data?.scheduledStartAt ? dayjs(data.scheduledStartAt) : undefined,
+      lobbyOpenAt: data?.lobbyOpenAt ? dayjs(data.lobbyOpenAt) : undefined,
+      joinCloseAt: data?.joinCloseAt ? dayjs(data.joinCloseAt) : undefined,
     });
 
     setSelectedQuestions(data?.questions || []);

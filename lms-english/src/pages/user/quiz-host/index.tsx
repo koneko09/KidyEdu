@@ -1,5 +1,6 @@
 import { Alert } from 'antd';
 
+import { QuizSessionStartMode } from '@/lib/enums/quiz';
 import { useQuizHost } from './hooks/use-quiz-host';
 import { QuizHostHeader } from './components/quiz-host-header';
 import { QuizHostCreateSessionForm } from './components/quiz-host-create-session-form';
@@ -47,7 +48,7 @@ export const UserQuizHostPage = () => {
           type="info"
           showIcon
           message="2. Phiên đã được tạo"
-          description={`Session: ${session.sessionId} | StartMode: ${session.startMode === 1 ? 'Auto' : 'Manual'} | NextMode: ${session.questionAdvanceMode === 1 ? 'Manual' : 'Auto'} | Status: ${session.status}`}
+          description={`Session: ${session.sessionId} | StartMode: ${session.startMode === QuizSessionStartMode.AUTO ? 'Auto' : 'Manual'} | NextMode: ${session.questionAdvanceMode === 1 ? 'Manual' : 'Auto'} | Status: ${session.status}`}
         />
       )}
 

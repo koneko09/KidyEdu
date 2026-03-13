@@ -23,6 +23,7 @@ export const QuizTab: FC<QuizTabProps> = ({ classId }) => {
     openCreatePage,
     openEditPage,
     openViewPage,
+    handleJoin,
     handleSearch,
     handleReset,
     handlePageChange,
@@ -36,6 +37,7 @@ export const QuizTab: FC<QuizTabProps> = ({ classId }) => {
     onView: openViewPage,
     onEdit: openEditPage,
     onDelete: handleDelete,
+    onJoin: handleJoin,
   });
 
   return (
