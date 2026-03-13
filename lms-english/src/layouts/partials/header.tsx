@@ -101,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
               <Avatar icon={<UserOutlined />} style={{ backgroundColor: '#1890ff' }} size="small" />
               <div className="hidden sm:block">
                 <div className="text-sm font-medium max-w-[116px] text-gray-900 truncate">
-                  {user?.fullName || 'Admin'}
+                  {[user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Admin'}
                 </div>
               </div>
             </Space>

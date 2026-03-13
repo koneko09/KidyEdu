@@ -20,7 +20,10 @@ export const AssignRoleModal = ({
     >
       <div className="space-y-2">
         <div className="text-sm text-gray-600">
-          {member?.fullName || member?.userName || member?.name || ''}
+          {[member?.firstName, member?.lastName].filter(Boolean).join(' ') ||
+            member?.userName ||
+            member?.name ||
+            ''}
         </div>
         <Radio.Group
           className="w-full"

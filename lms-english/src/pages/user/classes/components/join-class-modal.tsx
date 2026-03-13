@@ -45,7 +45,8 @@ export const JoinClassModal: FC<JoinClassModalProps> = ({
             <Avatar size={42} icon={<UserOutlined />} className="!bg-indigo-500" />
             <div>
               <p className="text-base font-semibold text-gray-900">
-                {currentUser?.fullName || 'Người dùng'}
+                {[currentUser?.firstName, currentUser?.lastName].filter(Boolean).join(' ') ||
+                  'Người dùng'}
               </p>
               <p className="text-sm text-gray-600">{currentUser?.email || 'Không có email'}</p>
             </div>

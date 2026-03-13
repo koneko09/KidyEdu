@@ -77,12 +77,24 @@ export const ProfileInfoForm = ({ avatarFile }: ProfileInfoFormProps) => {
           </Form.Item>
 
           <Form.Item
-            label={<span className="text-gray-600 text-sm">Họ và tên</span>}
-            name="fullName"
-            rules={[{ required: true, message: 'Vui lòng nhập họ và tên' }]}
+            label={<span className="text-gray-600 text-sm">Họ</span>}
+            name="firstName"
+            rules={[{ required: true, message: 'Vui lòng nhập họ' }]}
           >
             <Input
-              placeholder="Nhập họ và tên"
+              placeholder="Nhập họ"
+              size="large"
+              prefix={<UserOutlined className="text-gray-400" />}
+            />
+          </Form.Item>
+
+          <Form.Item
+            label={<span className="text-gray-600 text-sm">Tên</span>}
+            name="lastName"
+            rules={[{ required: true, message: 'Vui lòng nhập tên' }]}
+          >
+            <Input
+              placeholder="Nhập tên"
               size="large"
               prefix={<UserOutlined className="text-gray-400" />}
             />

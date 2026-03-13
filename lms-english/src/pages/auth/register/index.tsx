@@ -49,13 +49,22 @@ export const RegisterPage: React.FC = () => {
           initialValues={{ gender: 0 }}
           requiredMark={false}
         >
-          <Form.Item
-            name="fullName"
-            label="Họ và tên"
-            rules={[{ required: true, message: 'Vui lòng nhập họ và tên' }]}
-          >
-            <Input placeholder="Nguyễn Văn A" />
-          </Form.Item>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <Form.Item
+              name="firstName"
+              label="Họ"
+              rules={[{ required: true, message: 'Vui lòng nhập họ' }]}
+            >
+              <Input placeholder="Nguyễn" />
+            </Form.Item>
+            <Form.Item
+              name="lastName"
+              label="Tên"
+              rules={[{ required: true, message: 'Vui lòng nhập tên' }]}
+            >
+              <Input placeholder="Văn A" />
+            </Form.Item>
+          </div>
 
           <Form.Item
             name="userName"

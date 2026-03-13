@@ -24,7 +24,9 @@ export const MemberGroups = ({ groupedMembers, onAssignRole, onRemove }: any) =>
                   />
                   <div>
                     <span className="text-base text-gray-800 ">
-                      {member?.fullName} - {member?.email}
+                      {[member?.firstName, member?.lastName].filter(Boolean).join(' ') ||
+                        member?.userName}{' '}
+                      - {member?.email}
                     </span>
                     <span className="text-sm text-gray-500 block truncate">
                       Tham gia vào {new Date(member?.joinedAt).toLocaleString('vi-VN')}

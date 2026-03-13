@@ -23,11 +23,20 @@ export const useMeetingRoom = () => {
 
   const jitsiUserInfo = useMemo(
     () => ({
-      displayName: currentUser?.fullName || currentUser?.userName || 'User',
+      displayName:
+        [currentUser?.firstName, currentUser?.lastName].filter(Boolean).join(' ') ||
+        currentUser?.userName ||
+        'User',
       email: currentUser?.email || undefined,
       avatarURL: currentUser?.avatar || undefined,
     }),
-    [currentUser?.avatar, currentUser?.email, currentUser?.fullName, currentUser?.userName]
+    [
+      currentUser?.avatar,
+      currentUser?.email,
+      currentUser?.firstName,
+      currentUser?.lastName,
+      currentUser?.userName,
+    ]
   );
 
   const handleJoinAttendance = async () => {

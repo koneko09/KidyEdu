@@ -202,7 +202,10 @@ const classColumns: TableColumnsType<RecentClass> = [
 export const UserDashboardPage: FC = () => {
   const currentUser = useAuthStore((state) => state.currentUser);
   const getCurrentUser = useAuthStore((state) => state.getCurrentUser);
-  const displayName = currentUser?.fullName || currentUser?.userName || 'bạn';
+  const displayName =
+    [currentUser?.firstName, currentUser?.lastName].filter(Boolean).join(' ') ||
+    currentUser?.userName ||
+    'bạn';
 
   useEffect(() => {
     void getCurrentUser();

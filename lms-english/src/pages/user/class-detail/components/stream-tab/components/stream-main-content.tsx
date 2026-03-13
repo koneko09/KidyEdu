@@ -33,7 +33,10 @@ export const StreamMainContent = ({ classroom, user }: any) => {
             <div>
               <div className="text-base font-semibold text-gray-800">{classroom?.ownerName}</div>
               <div className="text-sm text-gray-500">Hôm nay</div>
-              <div className="mt-3 text-gray-800 uppercase">Xin chào {user?.fullName}</div>
+              <div className="mt-3 text-gray-800 uppercase">
+                Xin chào{' '}
+                {[user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.userName}
+              </div>
             </div>
           </div>
           <Button type="text" icon={<EllipsisOutlined />} />

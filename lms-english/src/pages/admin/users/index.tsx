@@ -64,10 +64,16 @@ const columns: ColumnType<any>[] = [
     width: 150,
   },
   {
-    title: 'Họ và tên',
-    dataIndex: 'fullName',
-    key: 'fullName',
-    width: 200,
+    title: 'Họ',
+    dataIndex: 'firstName',
+    key: 'firstName',
+    width: 120,
+  },
+  {
+    title: 'Tên',
+    dataIndex: 'lastName',
+    key: 'lastName',
+    width: 120,
   },
   {
     title: 'Email',
@@ -110,7 +116,7 @@ const columns: ColumnType<any>[] = [
 // Filter configuration
 const filters: PaginationFilter[] = [
   {
-    filterFields: ['UserName', 'FullName', 'Email', 'Phone'],
+    filterFields: ['UserName', 'FirstName', 'LastName', 'Email', 'Phone'],
     condition: '==',
     filterType: FilterType.INPUT,
     title: 'Tìm kiếm',
@@ -257,11 +263,19 @@ const FormContent = ({ record, mode }: { record: any; mode: 'create' | 'edit' | 
       )}
 
       <Form.Item
-        name="fullName"
-        label="Họ và tên"
-        rules={[{ required: true, message: 'Vui lòng nhập họ và tên' }]}
+        name="firstName"
+        label="Họ"
+        rules={[{ required: true, message: 'Vui lòng nhập họ' }]}
       >
-        <Input placeholder="Nhập họ và tên" />
+        <Input placeholder="Nhập họ" />
+      </Form.Item>
+
+      <Form.Item
+        name="lastName"
+        label="Tên"
+        rules={[{ required: true, message: 'Vui lòng nhập tên' }]}
+      >
+        <Input placeholder="Nhập tên" />
       </Form.Item>
 
       <Form.Item
@@ -294,7 +308,7 @@ const FormContent = ({ record, mode }: { record: any; mode: 'create' | 'edit' | 
       >
         <Select placeholder="Chọn trạng thái" options={UserStatusOptions} />
       </Form.Item>
-      <div className={mode === 'create' ? 'md:col-span-2' : ''}>
+      <div className={mode === 'create' ? '' : 'md:col-span-2'}>
         <Form.Item
           name="roleId"
           label="Vai trò"

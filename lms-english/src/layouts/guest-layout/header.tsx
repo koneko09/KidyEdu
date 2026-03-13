@@ -29,7 +29,10 @@ export const HeaderSection: FC = () => {
 
   const dashboardPath = currentUser?.roleId == null ? '/user/dashboard' : '/admin/dashboard';
   const displayName =
-    currentUser?.userName || currentUser?.username || currentUser?.fullName || 'bạn';
+    currentUser?.userName ||
+    currentUser?.username ||
+    [currentUser?.firstName, currentUser?.lastName].filter(Boolean).join(' ') ||
+    'bạn';
 
   const scrollToSection = (sectionId: string) => {
     const target = document.getElementById(sectionId);
