@@ -46,3 +46,8 @@ export const ENDPOINTS = {
   API_ADMIN_CLASS: `/admin/AdminClass`,
   API_FILE_STORAGE: `/FileStorage`,
 } as const;
+
+// SignalR Hub Endpoints
+export const HUB_ENDPOINTS = {
+  QUIZ_SESSION: 'hubs/quiz-session',
+} as const;

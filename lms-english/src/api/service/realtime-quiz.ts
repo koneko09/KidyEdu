@@ -1,8 +1,6 @@
-import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import axiosClient from '@/api/api-client';
 import { ENDPOINTS } from '@/api/endpoint';
-import { API_BASE_URL } from '@/lib/constants';
-import { useAuthStore } from '@/lib/store/auth';
+export { QuizSessionStatus } from '@/lib/enums/status';
 
 export interface RealtimeSessionView {
   sessionId: string;
@@ -16,6 +14,8 @@ export interface RealtimeSessionView {
   startedAt?: string;
   startMode?: number;
   scheduledStartAt?: string;
+  lobbyOpenAt?: string;
+  joinCloseAt?: string;
   questionAdvanceMode?: number;
   hostCanForceNext?: boolean;
   isAutoAdvancePaused?: boolean;
@@ -46,11 +46,6 @@ export interface RealtimeLeaderboardItem {
 
 const url = ENDPOINTS.API_REALTIME_QUIZ;
 
-const buildHubUrl = () => {
-  const trimmedBase = API_BASE_URL?.replace(/\/api\/v1\/?$/, '') ?? '';
-  return `${trimmedBase}/hubs/quiz-session`;
-};
-
 export const realtimeQuizService = {
   createSession(request: {
     classId: string;
@@ -59,6 +54,8 @@ export const realtimeQuizService = {
     mode?: number;
     startMode?: number;
     scheduledStartAt?: string;
+    lobbyOpenAt?: string;
+    joinCloseAt?: string;
     questionAdvanceMode?: number;
     hostCanForceNext?: boolean;
   }) {
@@ -101,14 +98,5 @@ export const realtimeQuizService = {
 
   getLeaderboard(sessionId: string) {
     return axiosClient.get<RealtimeLeaderboardItem[]>(`${url}/sessions/${sessionId}/leaderboard`);
-  },
-
-  createHubConnection(): HubConnection {
-    return new HubConnectionBuilder()
-      .withUrl(buildHubUrl(), {
-        accessTokenFactory: () => useAuthStore.getState().getAccessToken() ?? '',
-      })
-      .withAutomaticReconnect()
-      .build();
   },
 };
