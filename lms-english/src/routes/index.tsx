@@ -11,6 +11,7 @@ import { AdminDashboard } from '@/pages/admin/dashboard';
 import { AdminSettingsPage } from '@/pages/admin/settings';
 import { AdminUsersPage } from '@/pages/admin/users';
 import { AdminRolesPage } from '@/pages/admin/roles';
+import { AdminTopicsPage } from '@/pages/admin/topics';
 import { AdminClassRolesPage } from '@/pages/admin/class-roles';
 import { AdminActionLogsPage } from '@/pages/admin/action-logs';
 import { AdminSubscriptionPlansPage } from '@/pages/admin/subscription-plans';
@@ -100,6 +101,10 @@ export const router = createBrowserRouter([
       {
         path: 'roles',
         element: <AdminRolesPage />,
+      },
+      {
+        path: 'topics',
+        element: <AdminTopicsPage />,
       },
       {
         path: 'class-roles',

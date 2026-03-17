@@ -65,7 +65,7 @@ export const AdminClassRolesPage = () => {
       <h1 className="text-2xl font-bold mb-6">Quản lý vai trò lớp học</h1>
       <BaseDataTable
         tableName="vai trò lớp học"
-        apiUrl={ENDPOINTS.API_CLASS_ROLE}
+        apiUrl={ENDPOINTS.API_ADMIN_CLASS_ROLE}
         columns={columns}
         filters={filters}
         formContent={formContent}

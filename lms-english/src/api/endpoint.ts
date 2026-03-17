@@ -29,6 +29,7 @@ export const ENDPOINTS = {
   API_CLASS: `/Class`,
   API_CLASS_MANAGEMENT: `/ClassManagement`,
   API_CLASS_ROLE: `/ClassRole`,
+  API_ADMIN_CLASS_ROLE: `/admin/AdminClassRole`,
 
   // Learning
   API_LESSON: `/Lesson`,
@@ -37,6 +38,8 @@ export const ENDPOINTS = {
   API_ASSIGNMENT_SETTING: `/AssignmentSetting`,
   API_QUESTION: `/Question`,
   API_ADMIN_QUESTION: `/admin/AdminQuestion`,
+  API_TOPIC: `/Topic`,
+  API_ADMIN_TOPIC: `/admin/AdminTopic`,
   API_QUIZ_SESSION: `/QuizSession`,
   API_REALTIME_QUIZ: `/realtime-quiz`,
 
