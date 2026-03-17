@@ -19,12 +19,7 @@ export const AssignRoleModal = ({
       cancelText="Hủy"
     >
       <div className="space-y-2">
-        <div className="text-sm text-gray-600">
-          {[member?.firstName, member?.lastName].filter(Boolean).join(' ') ||
-            member?.userName ||
-            member?.name ||
-            ''}
-        </div>
+        <div className="text-sm text-gray-600">{member?.fullName || member?.email || ''}</div>
         <Radio.Group
           className="w-full"
           value={selectedClassRoleId}

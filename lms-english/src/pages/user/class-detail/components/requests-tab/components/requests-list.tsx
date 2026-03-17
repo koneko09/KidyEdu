@@ -13,7 +13,8 @@ export const RequestsList = ({ requests, onApprove, onReject }: any) => {
         >
           <div className="flex items-center gap-3">
             <Avatar
-              icon={<UserOutlined />}
+              src={request?.requesterAvatar || undefined}
+              icon={!request?.requesterAvatar && <UserOutlined />}
               className={CLASS_COLOR_THEMES[index % CLASS_COLOR_THEMES.length].avatarBgClass}
             />
             <div>

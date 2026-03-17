@@ -19,14 +19,13 @@ export const MemberGroups = ({ groupedMembers, onAssignRole, onRemove }: any) =>
               >
                 <div className="flex items-center gap-3 ">
                   <Avatar
-                    icon={<UserOutlined />}
+                    src={member?.avatar || undefined}
+                    icon={!member?.avatar && <UserOutlined />}
                     className={CLASS_COLOR_THEMES[index % CLASS_COLOR_THEMES.length].avatarBgClass}
                   />
                   <div>
                     <span className="text-base text-gray-800 ">
-                      {[member?.firstName, member?.lastName].filter(Boolean).join(' ') ||
-                        member?.userName}{' '}
-                      - {member?.email}
+                      {member?.fullName || member?.email} - {member?.email}
                     </span>
                     <span className="text-sm text-gray-500 block truncate">
                       Tham gia vào {new Date(member?.joinedAt).toLocaleString('vi-VN')}
