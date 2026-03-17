@@ -105,7 +105,7 @@ export const PricingSection = () => {
                   </Button>
                 </div>
                 <Divider />
-                <Space direction="vertical" className="w-full">
+                <Space orientation="vertical" className="w-full">
                   {plan.features.map((feature, idx) => (
                     <div key={idx} className="flex items-start">
                       <CheckCircleOutlined className="text-green-500 mr-2 flex-shrink-0 mt-1" />

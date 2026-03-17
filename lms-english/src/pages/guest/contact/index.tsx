@@ -85,9 +85,9 @@ export const ContactPage: FC = () => {
             </Card>
           </Col>
           <Col xs={24} lg={10}>
-            <Space direction="vertical" size={16} className="w-full">
+            <Space orientation="vertical" size={16} className="w-full">
               <Card title="Kênh hỗ trợ nhanh" className="shadow-sm">
-                <Space direction="vertical" className="w-full">
+                <Space orientation="vertical" className="w-full">
                   <Text>Email: support@KidyEdu.vn</Text>
                   <Text>Hotline: 1900 xxxx (8h00 - 20h00)</Text>
                   <Text>Zalo OA: KidyEdu Vietnam</Text>

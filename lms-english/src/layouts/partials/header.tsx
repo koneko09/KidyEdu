@@ -10,8 +10,9 @@ import {
 import { useAuthStore } from '@/lib/store/auth';
 import { buildLogoutAddress, createLogoutParams } from '@/lib/utils/auth';
 import classNames from 'classnames';
-import { useEffect } from 'react';
+import { use, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getMinioUrl } from '@/lib/utils/minio';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -98,7 +99,12 @@ export const Header: React.FC<HeaderProps> = ({
           {/* User Profile Dropdown */}
           <Dropdown menu={{ items: userMenuItems }} trigger={['click']}>
             <Space className="cursor-pointer hover:opacity-80 transition-opacity p-2 rounded-md rounded hover:bg-gray-50">
-              <Avatar icon={<UserOutlined />} style={{ backgroundColor: '#1890ff' }} size="small" />
+              <Avatar
+                src={getMinioUrl(user?.avatar)}
+                icon={user?.avatar ? undefined : <UserOutlined />}
+                style={{ backgroundColor: '#1890ff' }}
+                size="default"
+              />
               <div className="hidden sm:block">
                 <div className="text-sm font-medium max-w-[116px] text-gray-900 truncate">
                   {[user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Admin'}

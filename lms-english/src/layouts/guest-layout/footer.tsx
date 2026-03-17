@@ -30,7 +30,7 @@ export const FooterSection = () => {
               </div>
             </div>
 
-            <Space direction="vertical" size="small" className="text-gray-400 text-sm">
+            <Space orientation="vertical" size="small" className="text-gray-400 text-sm">
               <Text className="text-gray-400">📧 support@kidyedu.vn</Text>
               <Text className="text-gray-400">📞 1900 xxxx (8h - 20h)</Text>
               <Text className="text-gray-400">📍 Hà Nội, Việt Nam</Text>
@@ -40,7 +40,7 @@ export const FooterSection = () => {
             <Title level={5} className="text-white mb-4">
               Tài Nguyên
             </Title>
-            <Space direction="vertical" className="w-full">
+            <Space orientation="vertical" className="w-full">
               <Text className="text-gray-400 block hover:text-white cursor-pointer transition">
                 Hướng dẫn sử dụng
               </Text>
@@ -59,7 +59,7 @@ export const FooterSection = () => {
             <Title level={5} className="text-white mb-4">
               Về Chúng Tôi
             </Title>
-            <Space direction="vertical" className="w-full">
+            <Space orientation="vertical" className="w-full">
               <Text className="text-gray-400 block hover:text-white cursor-pointer transition">
                 Giới thiệu
               </Text>
@@ -78,7 +78,7 @@ export const FooterSection = () => {
             <Title level={5} className="text-white mb-4">
               Pháp Lý
             </Title>
-            <Space direction="vertical" className="w-full">
+            <Space orientation="vertical" className="w-full">
               <Text className="text-gray-400 block hover:text-white cursor-pointer transition">
                 Điều khoản sử dụng
               </Text>

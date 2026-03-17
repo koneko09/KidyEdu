@@ -107,7 +107,7 @@ export const FAQSection = () => {
           defaultActiveKey={['1']}
           size="large"
           className="bg-white"
-          expandIconPosition="end"
+          expandIconPlacement="end"
         />
 
         <div className="mt-12 text-center p-8 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl">

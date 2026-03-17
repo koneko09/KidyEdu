@@ -1,20 +1,31 @@
-import { Button, Card, DatePicker, Form, Input, Select, Typography } from 'antd';
+import { useEffect, useState } from 'react';
+import { Button, Card, DatePicker, Form, Input, notification, Select, Typography } from 'antd';
 import { Link, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { authService, notificationService } from '@/api/service';
 import { UserStatus } from '@/lib/enums';
 import { GenderOptions } from '@/lib/constants';
+import { AvatarUpload } from '@/components';
+import { convertToFormData } from '@/lib/utils/common';
 
 export const RegisterPage: React.FC = () => {
   const [form] = Form.useForm<any>();
   const navigate = useNavigate();
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [api, contextHolder] = notification.useNotification();
+
+  // Initialize notification service
+  useEffect(() => {
+    notificationService.setNotificationApi(api);
+  }, [api]);
 
   const handleSubmit = async (values: any) => {
     try {
-      const response = await authService.register({
-        ...values,
-        status: UserStatus.ACTIVE,
-      });
+      const formData = convertToFormData(values);
+      formData.append('status', String(UserStatus.ACTIVE));
+      if (avatarFile) formData.append('avatarFile', avatarFile);
+
+      const response = await authService.register(formData);
 
       if (!response.data.isSuccess) {
         notificationService.error(response.data.message || 'Đăng ký thất bại');
@@ -34,6 +45,7 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4 py-10">
+      {contextHolder}
       <Card className="w-full max-w-xl shadow-sm border">
         <Typography.Title level={3} className="!mb-2 !text-center">
           Đăng ký tài khoản
@@ -42,13 +54,13 @@ export const RegisterPage: React.FC = () => {
           Tạo tài khoản để sử dụng hệ thống quản lý lớp học.
         </Typography.Paragraph>
 
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleSubmit}
-          initialValues={{ gender: 0 }}
-          requiredMark={false}
-        >
+        <Form form={form} layout="vertical" onFinish={handleSubmit} initialValues={{ gender: 0 }}>
+          <div className="flex justify-center mb-6">
+            <div className="w-36">
+              <AvatarUpload variant="circle" onChange={setAvatarFile} />
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <Form.Item
               name="firstName"
@@ -128,7 +140,7 @@ export const RegisterPage: React.FC = () => {
                 { min: 6, message: 'Mật khẩu tối thiểu 6 ký tự' },
               ]}
             >
-              <Input.Password autoComplete="new-password" />
+              <Input.Password placeholder="Nhập mật khẩu" autoComplete="new-password" />
             </Form.Item>
 
             <Form.Item
@@ -147,7 +159,7 @@ export const RegisterPage: React.FC = () => {
                 }),
               ]}
             >
-              <Input.Password autoComplete="new-password" />
+              <Input.Password placeholder="Xác nhận mật khẩu" autoComplete="new-password" />
             </Form.Item>
           </div>
 

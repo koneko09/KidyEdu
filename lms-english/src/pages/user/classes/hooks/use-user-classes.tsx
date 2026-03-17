@@ -68,7 +68,6 @@ export const useUserClasses = () => {
 
       notificationService.success('Tạo lớp học thành công.');
       await fetchClassesByType(ClassListType.OWNER);
-      await getCurrentUser();
     } catch (error: any) {
       notificationService.error(error?.response?.data?.message || 'Tạo lớp học thất bại.');
     }
@@ -93,7 +92,6 @@ export const useUserClasses = () => {
 
       notificationService.success('Cập nhật lớp học thành công.');
       setEditingClassData(null);
-      await getCurrentUser();
       await fetchClassesByType(ClassListType.OWNER);
     } catch (error: any) {
       notificationService.error(error?.response?.data?.message || 'Cập nhật lớp học thất bại.');
@@ -111,7 +109,6 @@ export const useUserClasses = () => {
         navigate(`/user/classes/${response.data?.data?.classId}`);
       }
       notificationService.success(response.data?.message || 'Tham gia lớp học thành công.');
-      await getCurrentUser();
       await fetchClassesByType(ClassListType.JOIN);
     } catch (error: any) {
       notificationService.error(error?.response?.data?.message || 'Không thể tham gia lớp học.');
@@ -138,7 +135,6 @@ export const useUserClasses = () => {
       notificationService.success('Đã xoá lớp học.');
       setConfirmDeleteOpen(false);
       setDeleteClassId(null);
-      await getCurrentUser();
       await fetchClassesByType(ClassListType.OWNER);
     } catch (error: any) {
       notificationService.error(error?.response?.data?.message || 'Xóa lớp học thất bại.');

@@ -59,7 +59,7 @@ export const HeroSection = () => {
                 </Button>
               </Space>
 
-              <Space direction="vertical" className="text-sm text-gray-600">
+              <Space orientation="vertical" className="text-sm text-gray-600">
                 <Text>
                   <CheckCircleOutlined className="text-green-500 mr-2" /> Không cần thẻ tín dụng
                 </Text>
@@ -95,7 +95,9 @@ export const HeroSection = () => {
                         title={<span className="text-gray-600">Lớp Học</span>}
                         value="24"
                         prefix={<BookOutlined className="text-blue-600" />}
-                        valueStyle={{ color: '#2563eb', fontSize: '24px', fontWeight: 'bold' }}
+                        styles={{
+                          content: { color: '#2563eb', fontSize: '24px', fontWeight: 'bold' },
+                        }}
                       />
                     </Card>
                     <Card className="shadow-md hover:shadow-lg transition-shadow">
@@ -103,7 +105,9 @@ export const HeroSection = () => {
                         title={<span className="text-gray-600">Học Sinh</span>}
                         value="1,284"
                         prefix={<TeamOutlined className="text-green-600" />}
-                        valueStyle={{ color: '#16a34a', fontSize: '24px', fontWeight: 'bold' }}
+                        styles={{
+                          content: { color: '#16a34a', fontSize: '24px', fontWeight: 'bold' },
+                        }}
                       />
                     </Card>
                   </div>
@@ -142,7 +146,10 @@ export const HeroSection = () => {
                   title={<span className="text-xs">Độ Hài Lòng</span>}
                   value={98}
                   suffix="%"
-                  valueStyle={{ color: '#16a34a', fontWeight: 'bold' }}
+                  styles={{
+                    content: { color: '#16a34a', fontWeight: 'bold' },
+                    title: { color: '#4b5563' },
+                  }}
                   prefix={<StarOutlined />}
                 />
               </div>
