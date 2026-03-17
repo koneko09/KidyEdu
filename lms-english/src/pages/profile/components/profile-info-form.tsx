@@ -8,17 +8,19 @@ import {
   SaveOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import dayjs, { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import { GenderOptions } from '@/lib/constants';
 import { authService } from '@/api/service/auth';
 import { notificationService } from '@/api/service/notification';
 import { useAuthStore } from '@/lib/store/auth';
+import { convertToFormData } from '@/lib/utils/common';
 
 interface ProfileInfoFormProps {
   avatarFile?: File | null;
+  avatarRemoved?: boolean;
 }
 
-export const ProfileInfoForm = ({ avatarFile }: ProfileInfoFormProps) => {
+export const ProfileInfoForm = ({ avatarFile, avatarRemoved }: ProfileInfoFormProps) => {
   const [form] = Form.useForm();
   const { getCurrentUser, refreshCurrentUser } = useAuthStore();
 
@@ -38,18 +40,12 @@ export const ProfileInfoForm = ({ avatarFile }: ProfileInfoFormProps) => {
   }, []);
   const handleFinish = async (values: any) => {
     try {
-      const formData = new FormData();
-      for (const [key, value] of Object.entries(values)) {
-        if (value == null) continue;
-
-        if (key === 'dateOfBirth') {
-          formData.append(key, (value as Dayjs).toISOString());
-        } else {
-          formData.append(key, String(value));
-        }
+      const formData = convertToFormData(values);
+      if (avatarFile) {
+        formData.append('avatarFile', avatarFile);
+      } else if (avatarRemoved) {
+        formData.append('removeAvatarFile', 'true');
       }
-
-      if (avatarFile) formData.append('avatarFile', avatarFile);
 
       const response = await authService.changeProfile(formData);
       if (response.data?.isSuccess === false) {
@@ -70,6 +66,7 @@ export const ProfileInfoForm = ({ avatarFile }: ProfileInfoFormProps) => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-0">
           <Form.Item
+            className="md:col-span-2"
             label={<span className="text-gray-600 text-sm">Tên đăng nhập</span>}
             name="userName"
           >
@@ -100,13 +97,18 @@ export const ProfileInfoForm = ({ avatarFile }: ProfileInfoFormProps) => {
             />
           </Form.Item>
 
-          <Form.Item label={<span className="text-gray-600 text-sm">Giới tính</span>} name="gender">
+          <Form.Item
+            label={<span className="text-gray-600 text-sm">Giới tính</span>}
+            name="gender"
+            rules={[{ required: true, message: 'Vui lòng chọn giới tính' }]}
+          >
             <Select options={GenderOptions} placeholder="Chọn giới tính" size="large" />
           </Form.Item>
 
           <Form.Item
             label={<span className="text-gray-600 text-sm">Ngày sinh</span>}
             name="dateOfBirth"
+            rules={[{ required: true, message: 'Vui lòng chọn ngày sinh' }]}
           >
             <DatePicker
               format="DD/MM/YYYY"
@@ -141,6 +143,7 @@ export const ProfileInfoForm = ({ avatarFile }: ProfileInfoFormProps) => {
           <Form.Item
             label={<span className="text-gray-600 text-sm">Số điện thoại</span>}
             name="phone"
+            rules={[{ required: true, message: 'Vui lòng nhập số điện thoại' }]}
           >
             <Input
               placeholder="+84 xxx xxx xxx"

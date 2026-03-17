@@ -10,14 +10,16 @@ const getDashboardPath = (role: RequiredRole) => {
   return role === 'admin' ? '/admin/dashboard' : '/user/my-courses';
 };
 
-const resolveCurrentUser = async () => {
-  const { getAccessToken, getCurrentUser } = useAuthStore.getState();
+const resolveCurrentUser = async (refresh: boolean = false) => {
+  const { getAccessToken, getCurrentUser, refreshCurrentUser } = useAuthStore.getState();
   const accessToken = getAccessToken();
 
   if (!accessToken) {
     return null;
   }
-
+  if (refresh) {
+    await refreshCurrentUser();
+  }
   const user = await getCurrentUser();
   return user || null;
 };
@@ -74,7 +76,7 @@ export const classDetailLoader = async ({ params }: { params: { classId?: string
     throw redirect('/not-found');
   }
 
-  const user = await resolveCurrentUser();
+  const user = await resolveCurrentUser(true);
 
   if (!user) {
     throw redirect('/login');
@@ -102,7 +104,7 @@ export const meetingLessonLoader = async ({
     throw redirect('/not-found');
   }
 
-  const user = await resolveCurrentUser();
+  const user = await resolveCurrentUser(true);
   if (!user) {
     throw redirect('/login');
   }

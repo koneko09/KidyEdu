@@ -1,5 +1,4 @@
 import axiosClient from '../api-client';
-import { commonService } from './common';
 
 export const userService = {
   getList(url: string, request: any) {
