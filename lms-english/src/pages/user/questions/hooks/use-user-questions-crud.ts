@@ -1,7 +1,47 @@
 import { useState } from 'react';
 
 import { ENDPOINTS } from '@/api/endpoint';
-import { commonService, notificationService } from '@/api/service';
+import { questionService, notificationService } from '@/api/service';
+import { convertToFormData } from '@/lib/utils/common';
+
+/**
+ * Builds FormData when the payload contains media files,
+ * otherwise returns the plain JSON payload.
+ */
+function buildQuestionPayload(payload: any): FormData | Record<string, any> {
+  const {
+    imageFile,
+    audioFile,
+    videoFile,
+    removeImageFile,
+    removeAudioFile,
+    removeVideoFile,
+    answers,
+    ...rest
+  } = payload;
+
+  const formData = convertToFormData({ ...rest, answers }, (key, value, fd) => {
+    if (key === 'answers') {
+      (value || []).forEach((answer: any, index: number) => {
+        fd.append(`answers[${index}].content`, String(answer.content ?? ''));
+        fd.append(`answers[${index}].isCorrect`, String(answer.isCorrect ?? false));
+      });
+      return true;
+    }
+    return false;
+  });
+
+  if (imageFile) formData.append('imageFile', imageFile);
+  else if (removeImageFile) formData.append('removeImageFile', 'true');
+
+  if (audioFile) formData.append('audioFile', audioFile);
+  else if (removeAudioFile) formData.append('removeAudioFile', 'true');
+
+  if (videoFile) formData.append('videoFile', videoFile);
+  else if (removeVideoFile) formData.append('removeVideoFile', 'true');
+
+  return formData;
+}
 
 export function useUserQuestionsCrud({ fetchQuestions, currentRequestRef }: any) {
   const [modalOpen, setModalOpen] = useState(false);
@@ -24,7 +64,7 @@ export function useUserQuestionsCrud({ fetchQuestions, currentRequestRef }: any)
     }
 
     try {
-      const response = await commonService.getById(ENDPOINTS.API_QUESTION, record.id);
+      const response = await questionService.getById(ENDPOINTS.API_QUESTION, record.id);
       const data = response.data?.data || response.data;
       setSelectedQuestion(data);
       setModalMode('edit');
@@ -41,7 +81,7 @@ export function useUserQuestionsCrud({ fetchQuestions, currentRequestRef }: any)
     }
 
     try {
-      const response = await commonService.getById(ENDPOINTS.API_QUESTION, record.id);
+      const response = await questionService.getById(ENDPOINTS.API_QUESTION, record.id);
       const data = response.data?.data || response.data;
       setSelectedQuestion(data);
       setModalMode('view');
@@ -53,11 +93,12 @@ export function useUserQuestionsCrud({ fetchQuestions, currentRequestRef }: any)
 
   const handleSubmit = async (payload: any) => {
     try {
+      const body = buildQuestionPayload(payload);
       if (modalMode === 'edit' && selectedQuestion?.id) {
-        const response = await commonService.update(
+        const response = await questionService.update(
           ENDPOINTS.API_QUESTION,
           selectedQuestion.id,
-          payload
+          body
         );
         if (response.data?.isSuccess === false) {
           notificationService.error(response.data?.message || 'Cập nhật câu hỏi thất bại');
@@ -65,7 +106,7 @@ export function useUserQuestionsCrud({ fetchQuestions, currentRequestRef }: any)
         }
         notificationService.success('Cập nhật câu hỏi thành công');
       } else {
-        const response = await commonService.create(ENDPOINTS.API_QUESTION, payload);
+        const response = await questionService.create(ENDPOINTS.API_QUESTION, body);
         if (response.data?.isSuccess === false) {
           notificationService.error(response.data?.message || 'Thêm mới câu hỏi thất bại');
           return;
@@ -93,7 +134,7 @@ export function useUserQuestionsCrud({ fetchQuestions, currentRequestRef }: any)
     }
 
     try {
-      const response = await commonService.delete(ENDPOINTS.API_QUESTION, deleteId);
+      const response = await questionService.delete(ENDPOINTS.API_QUESTION, deleteId);
       if (response.data?.isSuccess === false) {
         notificationService.error(response.data?.message || 'Xóa câu hỏi thất bại');
         return;

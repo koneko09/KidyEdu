@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
 import { Button, Checkbox, ConfigProvider, Form, Input, Modal, Select } from 'antd';
-import { CommonStatus } from '@/lib/enums/status';
 import { QuestionType } from '@/lib/enums/question';
 import { formTheme } from '@/theme/common-theme';
-import { ensureSingleTypeAnswers, ensureTrueFalseAnswers } from '../utils';
 import { DIFFICULTY_LEVEL_OPTIONS, QUESTION_TYPE_OPTIONS } from '../constant';
+import { useQuestionFormModal } from '../hooks/use-question-form-modal';
+import { FileInput } from '@/components';
+import { getMinioUrl } from '@/lib/utils/minio';
 
 type QuestionFormMode = 'create' | 'edit' | 'view';
 
@@ -23,170 +23,8 @@ export const QuestionFormModal = ({
   onCancel,
   onSubmit,
 }: QuestionFormModalProps) => {
-  const [form] = Form.useForm();
-  const questionType = Form.useWatch('type', form);
-  const previousQuestionTypeRef = useRef<number | undefined>(undefined);
-  const skipTypeSyncOnceRef = useRef(false);
-
-  useEffect(() => {
-    if (!open) {
-      // Reset toàn bộ state nội bộ khi modal đóng
-      previousQuestionTypeRef.current = undefined;
-      skipTypeSyncOnceRef.current = false;
-      form.resetFields();
-      return;
-    }
-
-    // Hydrate dữ liệu ban đầu cho create/edit/view
-    const initialValues =
-      mode === 'create'
-        ? {
-            type: QuestionType.SINGLE,
-            status: CommonStatus.ACTIVE,
-            isPublic: false,
-            answers: [],
-          }
-        : {
-            ...question,
-            answers: (question?.answers || []).map((answer: any) => ({
-              content: answer?.content,
-              isCorrect: Boolean(answer?.isCorrect),
-            })),
-          };
-
-    // Bỏ qua 1 lần xử lý type-sync ngay sau setFieldsValue để tránh duplicate answers
-    skipTypeSyncOnceRef.current = true;
-    previousQuestionTypeRef.current = initialValues.type;
-    form.resetFields();
-    form.setFieldsValue(initialValues);
-  }, [open, mode, question, form]);
-
-  useEffect(() => {
-    if (!open) return;
-
-    // Lần đầu sau hydrate: chỉ bỏ qua, không mutate answers
-    if (skipTypeSyncOnceRef.current) {
-      skipTypeSyncOnceRef.current = false;
-      return;
-    }
-
-    if (questionType === undefined) return;
-
-    // Nếu chưa có previous type thì chỉ ghi nhận lại
-    if (previousQuestionTypeRef.current === undefined) {
-      previousQuestionTypeRef.current = questionType;
-      return;
-    }
-
-    // Type không đổi thì không làm gì
-    if (previousQuestionTypeRef.current === questionType) return;
-
-    const previousType = previousQuestionTypeRef.current;
-    const currentAnswers = form.getFieldValue('answers') || [];
-
-    if (previousType === QuestionType.TRUE_FALSE && questionType !== QuestionType.TRUE_FALSE) {
-      form.setFieldValue('answers', []);
-      previousQuestionTypeRef.current = questionType;
-      return;
-    }
-
-    if (
-      previousType !== undefined &&
-      previousType !== QuestionType.TRUE_FALSE &&
-      questionType === QuestionType.TRUE_FALSE
-    ) {
-      form.setFieldValue('answers', ensureTrueFalseAnswers(currentAnswers));
-      previousQuestionTypeRef.current = questionType;
-      return;
-    }
-
-    if (questionType === QuestionType.SHORT_ANSWER) {
-      form.setFieldValue(
-        'answers',
-        currentAnswers.map((a: any) => ({ ...a, isCorrect: true }))
-      );
-      previousQuestionTypeRef.current = questionType;
-      return;
-    }
-
-    if (previousType === QuestionType.SHORT_ANSWER) {
-      const reset = currentAnswers.map((a: any) => ({ ...a, isCorrect: false }));
-      form.setFieldValue(
-        'answers',
-        questionType === QuestionType.SINGLE ? ensureSingleTypeAnswers(reset) : reset
-      );
-      previousQuestionTypeRef.current = questionType;
-      return;
-    }
-
-    if (questionType === QuestionType.TRUE_FALSE) {
-      form.setFieldValue('answers', ensureTrueFalseAnswers(currentAnswers));
-      previousQuestionTypeRef.current = questionType;
-      return;
-    }
-
-    if (questionType === QuestionType.SINGLE) {
-      form.setFieldValue('answers', ensureSingleTypeAnswers(currentAnswers));
-    }
-
-    previousQuestionTypeRef.current = questionType;
-  }, [questionType, form, open]);
-
-  const handleSwitchSingle = (checked: boolean, index: number) => {
-    const answers = [...(form.getFieldValue('answers') || [])];
-
-    if (!checked) {
-      answers[index] = {
-        ...(answers[index] || {}),
-        isCorrect: false,
-      };
-      form.setFieldValue('answers', answers);
-      return;
-    }
-
-    const normalized = answers.map((answer, answerIndex) => ({
-      ...answer,
-      isCorrect: answerIndex === index,
-    }));
-
-    form.setFieldValue('answers', normalized);
-  };
-
-  const handleOk = async () => {
-    if (mode === 'view') {
-      onCancel();
-      return;
-    }
-
-    try {
-      const values = await form.validateFields();
-      let answers = (values.answers || []).map((answer: any) => ({
-        content: answer?.content,
-        isCorrect: Boolean(answer?.isCorrect),
-      }));
-
-      if (values.type === QuestionType.SHORT_ANSWER) {
-        answers = answers.map((a: any) => ({
-          content: a.content?.trim().toLowerCase() ?? '',
-          isCorrect: true,
-        }));
-      } else if (values.type === QuestionType.TRUE_FALSE) {
-        answers = ensureTrueFalseAnswers(answers);
-      } else if (values.type === QuestionType.SINGLE) {
-        answers = ensureSingleTypeAnswers(answers);
-      }
-      console.log('Submitting question with payload', { ...values, answers });
-
-      await onSubmit({
-        ...values,
-        isPublic: values.isPublic ?? false,
-        answers,
-        status: CommonStatus.ACTIVE,
-      });
-    } catch (error: any) {
-      if (error?.errorFields) return;
-    }
-  };
+  const { form, questionType, handleSwitchSingle, handleOk, onValuesChange, setFile } =
+    useQuestionFormModal({ mode, question, onCancel, onSubmit });
 
   return (
     <Modal
@@ -197,6 +35,7 @@ export const QuestionFormModal = ({
             ? 'Chỉnh sửa câu hỏi'
             : 'Chi tiết câu hỏi'
       }
+      destroyOnHidden
       open={open}
       onCancel={onCancel}
       onOk={handleOk}
@@ -207,7 +46,12 @@ export const QuestionFormModal = ({
       okButtonProps={{ style: mode === 'view' ? { display: 'none' } : {} }}
     >
       <ConfigProvider theme={formTheme}>
-        <Form form={form} layout="vertical" disabled={mode === 'view'}>
+        <Form
+          form={form}
+          layout="vertical"
+          disabled={mode === 'view'}
+          onValuesChange={onValuesChange}
+        >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
               <Form.Item
@@ -219,11 +63,7 @@ export const QuestionFormModal = ({
               </Form.Item>
             </div>
             <div className="md:col-span-2">
-              <Form.Item
-                name="explanation"
-                label="Giải thích"
-                rules={[{ required: true, message: 'Vui lòng nhập nội dung giải thích' }]}
-              >
+              <Form.Item name="explanation" label="Giải thích">
                 <Input.TextArea rows={3} placeholder="Nhập nội dung giải thích" />
               </Form.Item>
             </div>
@@ -285,8 +125,13 @@ export const QuestionFormModal = ({
                     <div key={field.key} className="bg-gray-100 rounded p-4 space-y-2">
                       <div className="flex items-center justify-between ">
                         <strong>Câu trả lời {index + 1}</strong>
-                        {mode !== 'view' && questionType !== QuestionType.TRUE_FALSE && (
-                          <Button danger type="text" onClick={() => remove(field.name)}>
+                        {questionType !== QuestionType.TRUE_FALSE && (
+                          <Button
+                            danger
+                            type="text"
+                            disabled={mode === 'view'}
+                            onClick={() => remove(field.name)}
+                          >
                             Xóa
                           </Button>
                         )}
@@ -319,9 +164,10 @@ export const QuestionFormModal = ({
                       </div>
                     </div>
                   ))}
-                  {mode !== 'view' && questionType !== QuestionType.TRUE_FALSE && (
+                  {questionType !== QuestionType.TRUE_FALSE && (
                     <Button
                       type="dashed"
+                      disabled={mode === 'view'}
                       onClick={() => add({ isCorrect: questionType === QuestionType.SHORT_ANSWER })}
                       block
                     >
@@ -331,6 +177,46 @@ export const QuestionFormModal = ({
                 </div>
               )}
             </Form.List>
+
+            {/* Media */}
+            <div className="md:col-span-2 border-t border-gray-100 pt-4 mt-2">
+              <p className="font-medium mb-3 text-gray-700">Phương tiện</p>
+              <div className="grid grid-cols-1  gap-4">
+                <div>
+                  <p className="text-sm font-medium text-gray-600 mb-4">Hình ảnh</p>
+                  <FileInput
+                    accept="image/*"
+                    currentUrl={question?.imageUrl ? getMinioUrl(question.imageUrl) : undefined}
+                    onFileChange={(f) => setFile('image', f)}
+                    disabled={mode === 'view'}
+                    hint="PNG, JPG, GIF, WEBP (Tối đa 10MB)"
+                    maxSizeMB={10}
+                  />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-600 mb-4">Audio</p>
+                  <FileInput
+                    accept="audio/*"
+                    currentUrl={question?.audioUrl ? getMinioUrl(question.audioUrl) : undefined}
+                    onFileChange={(f) => setFile('audio', f)}
+                    disabled={mode === 'view'}
+                    hint="MP3, WAV, OGG (Tối đa 20MB)"
+                    maxSizeMB={20}
+                  />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-600 mb-4">Video</p>
+                  <FileInput
+                    accept="video/*"
+                    currentUrl={question?.videoUrl ? getMinioUrl(question.videoUrl) : undefined}
+                    onFileChange={(f) => setFile('video', f)}
+                    disabled={mode === 'view'}
+                    hint="MP4, WEBM, MOV (Tối đa 50MB)"
+                    maxSizeMB={50}
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </Form>
       </ConfigProvider>

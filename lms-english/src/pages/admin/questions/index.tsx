@@ -1,7 +1,8 @@
+import { useEffect, useRef, useCallback } from 'react';
 import { Button, Form, Input, Select, Switch } from 'antd';
 import type { ColumnType } from 'antd/es/table';
-import { useEffect, useRef } from 'react';
 import { BaseDataTable } from '@/components/base-data-table';
+import { FileInput } from '@/components';
 import { ENDPOINTS } from '@/api/endpoint';
 import type { PaginationFilter } from '@/lib/types';
 import { FilterType } from '@/lib/enums/filter';
@@ -13,13 +14,58 @@ import {
   QuestionTypeMeta,
 } from '@/pages/user/questions/constant';
 import { QuestionType } from '@/lib/enums/question';
-import { ensureSingleTypeAnswers, ensureTrueFalseAnswers } from '@/pages/user/questions/utils';
+import { convertToFormData } from '@/lib/utils/common';
+import { questionService } from '@/api/service';
+import { useAdminQuestionForm } from './hooks/use-admin-question-form';
 
-const QuestionFormFields = ({ mode }: { mode: 'create' | 'edit' | 'view' }) => {
+function buildAdminQuestionPayload(
+  values: any,
+  filesPayload: ReturnType<ReturnType<typeof useAdminQuestionForm>['getFilesPayload']>
+): FormData | Record<string, any> {
+  const { imageFile, audioFile, videoFile, removeImageFile, removeAudioFile, removeVideoFile } =
+    filesPayload;
+  const { answers, ...rest } = values;
+  const formData = convertToFormData({ ...rest, answers }, (key, value, fd) => {
+    if (key === 'answers') {
+      (value || []).forEach((answer: any, index: number) => {
+        fd.append(`answers[${index}].content`, String(answer.content ?? ''));
+        fd.append(`answers[${index}].isCorrect`, String(answer.isCorrect ?? false));
+      });
+      return true;
+    }
+    return false;
+  });
+
+  if (imageFile) formData.append('imageFile', imageFile);
+  else if (removeImageFile) formData.append('removeImageFile', 'true');
+
+  if (audioFile) formData.append('audioFile', audioFile);
+  else if (removeAudioFile) formData.append('removeAudioFile', 'true');
+
+  if (videoFile) formData.append('videoFile', videoFile);
+  else if (removeVideoFile) formData.append('removeVideoFile', 'true');
+
+  return formData;
+}
+
+interface QuestionFormFieldsProps {
+  mode: 'create' | 'edit' | 'view';
+  record?: any;
+  onGetFilesPayload: (getter: () => any) => void;
+}
+
+const QuestionFormFields = ({ mode, record, onGetFilesPayload }: QuestionFormFieldsProps) => {
   const form = Form.useFormInstance();
-  const questionType = Form.useWatch('type', form);
-  const previousQuestionTypeRef = useRef<number | undefined>(undefined);
-  const skipTypeSyncOnceRef = useRef(false);
+  const { questionType, handleSwitchSingle, setFile, getFilesPayload } = useAdminQuestionForm(
+    form,
+    mode,
+    record
+  );
+
+  // Keep the parent's getter reference up to date on every render
+  useEffect(() => {
+    onGetFilesPayload(getFilesPayload);
+  });
 
   useEffect(() => {
     if (mode === 'create') {
@@ -33,96 +79,7 @@ const QuestionFormFields = ({ mode }: { mode: 'create' | 'edit' | 'view' }) => {
         });
       }
     }
-
-    skipTypeSyncOnceRef.current = true;
-    previousQuestionTypeRef.current = form.getFieldValue('type');
   }, [form, mode]);
-
-  useEffect(() => {
-    if (skipTypeSyncOnceRef.current) {
-      skipTypeSyncOnceRef.current = false;
-      return;
-    }
-
-    if (questionType === undefined) return;
-
-    if (previousQuestionTypeRef.current === undefined) {
-      previousQuestionTypeRef.current = questionType;
-      return;
-    }
-
-    if (previousQuestionTypeRef.current === questionType) return;
-
-    const previousType = previousQuestionTypeRef.current;
-    const currentAnswers = form.getFieldValue('answers') || [];
-
-    if (previousType === QuestionType.TRUE_FALSE && questionType !== QuestionType.TRUE_FALSE) {
-      form.setFieldValue('answers', []);
-      previousQuestionTypeRef.current = questionType;
-      return;
-    }
-
-    if (
-      previousType !== undefined &&
-      previousType !== QuestionType.TRUE_FALSE &&
-      questionType === QuestionType.TRUE_FALSE
-    ) {
-      form.setFieldValue('answers', ensureTrueFalseAnswers(currentAnswers));
-      previousQuestionTypeRef.current = questionType;
-      return;
-    }
-
-    if (questionType === QuestionType.SHORT_ANSWER) {
-      form.setFieldValue(
-        'answers',
-        currentAnswers.map((a: any) => ({ ...a, isCorrect: true }))
-      );
-      previousQuestionTypeRef.current = questionType;
-      return;
-    }
-
-    if (previousType === QuestionType.SHORT_ANSWER) {
-      const reset = currentAnswers.map((a: any) => ({ ...a, isCorrect: false }));
-      form.setFieldValue(
-        'answers',
-        questionType === QuestionType.SINGLE ? ensureSingleTypeAnswers(reset) : reset
-      );
-      previousQuestionTypeRef.current = questionType;
-      return;
-    }
-
-    if (questionType === QuestionType.TRUE_FALSE) {
-      form.setFieldValue('answers', ensureTrueFalseAnswers(currentAnswers));
-      previousQuestionTypeRef.current = questionType;
-      return;
-    }
-
-    if (questionType === QuestionType.SINGLE) {
-      form.setFieldValue('answers', ensureSingleTypeAnswers(currentAnswers));
-    }
-
-    previousQuestionTypeRef.current = questionType;
-  }, [form, questionType]);
-
-  const handleSwitchSingle = (checked: boolean, index: number) => {
-    const answers = [...(form.getFieldValue('answers') || [])];
-
-    if (!checked) {
-      answers[index] = {
-        ...(answers[index] || {}),
-        isCorrect: false,
-      };
-      form.setFieldValue('answers', answers);
-      return;
-    }
-
-    const normalized = answers.map((answer, answerIndex) => ({
-      ...answer,
-      isCorrect: answerIndex === index,
-    }));
-
-    form.setFieldValue('answers', normalized);
-  };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -203,8 +160,13 @@ const QuestionFormFields = ({ mode }: { mode: 'create' | 'edit' | 'view' }) => {
               <div key={field.key} className="bg-gray-100 rounded p-4 space-y-2">
                 <div className="flex items-center justify-between ">
                   <strong>Câu trả lời {index + 1}</strong>
-                  {mode !== 'view' && questionType !== QuestionType.TRUE_FALSE && (
-                    <Button danger type="text" onClick={() => remove(field.name)}>
+                  {questionType !== QuestionType.TRUE_FALSE && (
+                    <Button
+                      danger
+                      type="text"
+                      disabled={mode === 'view'}
+                      onClick={() => remove(field.name)}
+                    >
                       Xóa
                     </Button>
                   )}
@@ -241,9 +203,10 @@ const QuestionFormFields = ({ mode }: { mode: 'create' | 'edit' | 'view' }) => {
                 </div>
               </div>
             ))}
-            {mode !== 'view' && questionType !== QuestionType.TRUE_FALSE && (
+            {questionType !== QuestionType.TRUE_FALSE && (
               <Button
                 type="dashed"
+                disabled={mode === 'view'}
                 onClick={() =>
                   add({ isCorrect: questionType === QuestionType.SHORT_ANSWER ? true : false })
                 }
@@ -255,14 +218,56 @@ const QuestionFormFields = ({ mode }: { mode: 'create' | 'edit' | 'view' }) => {
           </div>
         )}
       </Form.List>
+
+      {/* Media */}
+      <div className="md:col-span-2 border-t pt-4 mt-2">
+        <p className="font-medium mb-3 text-gray-700">Phương tiện</p>
+        <div className="grid grid-cols-1 gap-4">
+          <div>
+            <p className="text-sm font-medium text-gray-600 mb-4">Hình ảnh</p>
+            <FileInput
+              accept="image/*"
+              currentUrl={record?.imageUrl}
+              onFileChange={(f) => setFile('image', f)}
+              disabled={mode === 'view'}
+              hint="PNG, JPG, GIF, WEBP (Tối đa 10MB)"
+              maxSizeMB={10}
+            />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-gray-600 mb-4">Audio</p>
+            <FileInput
+              accept="audio/*"
+              currentUrl={record?.audioUrl}
+              onFileChange={(f) => setFile('audio', f)}
+              disabled={mode === 'view'}
+              hint="MP3, WAV, OGG (Tối đa 20MB)"
+              maxSizeMB={20}
+            />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-gray-600 mb-4">Video</p>
+            <FileInput
+              accept="video/*"
+              currentUrl={record?.videoUrl}
+              onFileChange={(f) => setFile('video', f)}
+              disabled={mode === 'view'}
+              hint="MP4, WEBM, MOV (Tối đa 50MB)"
+              maxSizeMB={50}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
 
 export const AdminQuestionsPage = () => {
-  const formContent = (_record: any, mode: 'create' | 'edit' | 'view') => (
-    <QuestionFormFields mode={mode} />
-  );
+  const filesPayloadGetterRef = useRef<() => any>(() => ({}));
+
+  const handleFilesPayloadReady = useCallback((getter: () => any) => {
+    filesPayloadGetterRef.current = getter;
+  }, []);
 
   return (
     <div className="p-6 bg-white rounded shadow">
@@ -270,9 +275,16 @@ export const AdminQuestionsPage = () => {
       <BaseDataTable
         tableName="câu hỏi"
         apiUrl={ENDPOINTS.API_ADMIN_QUESTION}
+        service={questionService}
         columns={columns}
         filters={filters}
-        formContent={formContent}
+        formContent={(record, mode) => (
+          <QuestionFormFields
+            mode={mode}
+            record={record}
+            onGetFilesPayload={handleFilesPayloadReady}
+          />
+        )}
         formWidth={900}
         visibleCreate={true}
         visibleEdit={true}
@@ -281,6 +293,10 @@ export const AdminQuestionsPage = () => {
         initialPaginationRequest={{
           pageIndex: 1,
           pageSize: 20,
+        }}
+        transformBeforeSubmit={(values) => {
+          const filesPayload = filesPayloadGetterRef.current();
+          return buildAdminQuestionPayload(values, filesPayload);
         }}
       />
     </div>
@@ -332,6 +348,39 @@ const filters: PaginationFilter[] = [
     filterType: FilterType.INPUT,
     title: 'Tìm kiếm',
     placeholder: 'Nhập nội dung câu hỏi...',
-    className: 'w-[350px]',
+    className: 'w-[300px]',
+  },
+  {
+    filterFields: ['Type'],
+    condition: '==',
+    filterType: FilterType.SELECT,
+    title: 'Loại câu hỏi',
+    placeholder: 'Tất cả loại',
+    options: QUESTION_TYPE_OPTIONS,
+    allowClear: true,
+    className: 'w-[180px]',
+  },
+  {
+    filterFields: ['Difficulty'],
+    condition: '==',
+    filterType: FilterType.SELECT,
+    title: 'Mức độ',
+    placeholder: 'Tất cả mức độ',
+    options: DIFFICULTY_LEVEL_OPTIONS,
+    allowClear: true,
+    className: 'w-[160px]',
+  },
+  {
+    filterFields: ['Status'],
+    condition: '==',
+    filterType: FilterType.SELECT,
+    title: 'Trạng thái',
+    placeholder: 'Tất cả',
+    options: [
+      { label: 'Hoạt động', value: CommonStatus.ACTIVE },
+      { label: 'Ngừng hoạt động', value: CommonStatus.INACTIVE },
+    ],
+    allowClear: true,
+    className: 'w-[180px]',
   },
 ];

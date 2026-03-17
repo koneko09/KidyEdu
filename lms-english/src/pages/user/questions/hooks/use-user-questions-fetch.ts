@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ENDPOINTS } from '@/api/endpoint';
-import { commonService, notificationService } from '@/api/service';
+import { questionService, notificationService } from '@/api/service';
 import { FilterOperator, FilterType } from '@/lib/enums/filter';
 import { useAuthStore } from '@/lib/store/auth';
 
@@ -34,7 +34,7 @@ export function useUserQuestionsFetch() {
           filterType: FilterType.INPUT,
         };
 
-        const response = await commonService.getList(ENDPOINTS.API_QUESTION, {
+        const response = await questionService.getList(ENDPOINTS.API_QUESTION, {
           ...nextRequest,
           filters: nextRequest.filters
             ? JSON.stringify([...nextRequest.filters, filterDefault])

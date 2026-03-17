@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { ENDPOINTS } from '@/api/endpoint';
-import { commonService, notificationService } from '@/api/service';
+import { commonService, questionService, notificationService } from '@/api/service';
 
 import type { PaginationRequest } from '@/lib/types';
 import { FilterOperator, FilterType } from '@/lib/enums';
@@ -36,7 +36,7 @@ export const useQuizEditorData = ({ form, classId, quizId, isCreate, currentUser
       return;
     }
 
-    const response = await commonService.getList(ENDPOINTS.API_QUESTION, {
+    const response = await questionService.getList(ENDPOINTS.API_QUESTION, {
       ...questionRequest,
       filters: JSON.stringify(questionRequest.filters || []),
     });
