@@ -49,7 +49,10 @@ export const FormSearch: React.FC<FormSearchProps> = ({
                 itemClassName
               )}
             >
-              <Form.Item name={`filter_${index}`}>
+              <Form.Item
+                name={`filter_${index}`}
+                style={{ marginBottom: 0, display: 'block', width: '100%' }}
+              >
                 <FilterInput filter={filter} />
               </Form.Item>
             </div>

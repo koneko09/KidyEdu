@@ -67,3 +67,5 @@ export const CLASS_COLOR_THEMES = [
   { headerBgClass: 'bg-pink-700', avatarBgClass: '!bg-pink-400' },
   { headerBgClass: 'bg-green-700', avatarBgClass: '!bg-green-400' },
 ];
+
+export const URL_FIELD_KEYWORDS = ['url', 'link', 'image', 'avatar', 'photo', 'thumbnail'];

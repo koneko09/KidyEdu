@@ -8,3 +8,5 @@ export { AppScrollTop } from './app-scroll-top';
 export { PermissionModal } from './permission';
 export type { PermissionModalProps } from './permission';
 export { AvatarUpload } from './avatar-upload';
+export { FileInput } from './file-input';
+export type { FileInputProps } from './file-input';

@@ -14,6 +14,11 @@
   animation: float 3s ease-in-out infinite;
 }
 
+@keyframes wave-bar {
+  0%, 100% { transform: scaleY(1); }
+  50%       { transform: scaleY(0.25); }
+}
+
 .ant-spin-fullscreen {
   z-index: 10000 !important;
 }

@@ -40,6 +40,7 @@ export const BaseDataTable = ({
   className,
   tableClassName,
   transformBeforeSubmit,
+  formProps,
 }: BaseDataTableProps) => {
   const {
     form,
@@ -162,7 +163,7 @@ export const BaseDataTable = ({
         okButtonProps={{ style: formMode === 'view' ? { display: 'none' } : {} }}
       >
         <ConfigProvider theme={formTheme}>
-          <Form form={form} layout="vertical" disabled={formMode === 'view'}>
+          <Form form={form} layout="vertical" disabled={formMode === 'view'} {...formProps}>
             {formContent?.(selectedRecord, formMode)}
           </Form>
         </ConfigProvider>

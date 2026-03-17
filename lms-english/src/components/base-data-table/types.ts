@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ColumnType } from 'antd/es/table';
+import type { FormProps } from 'antd';
 import type { PaginationRequest, PaginationFilter, PaginationModel } from '@/lib/types';
 
 export interface BaseDataTableProps {
@@ -38,6 +39,8 @@ export interface BaseDataTableProps {
   onFetchDataReady?: (fetchFn: () => void) => void;
   className?: string;
   tableClassName?: string;
+  /** Extra props forwarded directly to the Ant Design <Form> inside the modal. */
+  formProps?: Omit<FormProps, 'form' | 'layout' | 'disabled'>;
   /** Chuyển đổi form values trước khi gửi request (ví dụ: chuyển sang FormData khi có file). */
   transformBeforeSubmit?: (
     values: Record<string, any>,
