@@ -31,11 +31,17 @@ export const UserClassesPage: FC = () => {
     handleDelete,
     handleConfirmDelete,
     handleEdit,
+    refreshOwnedClasses,
   } = useUserClasses();
 
   return (
-    <div className="p-6">
-      <div className="space-y-6">
+    <div
+      className="min-h-[calc(100vh-4rem)] p-4 md:p-8"
+      style={{
+        background: 'linear-gradient(180deg, #fefce8 0%, #fef9c3 35%, #fde68a 100%)',
+      }}
+    >
+      <div className="max-w-7xl mx-auto space-y-8">
         <ClassesHeader
           onCreate={() => {
             setEditingClassData(null);
@@ -52,6 +58,7 @@ export const UserClassesPage: FC = () => {
           onTabChange={setActiveTab}
           onEdit={handleEdit}
           onDelete={handleDelete}
+          onAvatarUpdated={refreshOwnedClasses}
         />
 
         <CreateClassModal

@@ -88,8 +88,8 @@ export const ContactPage: FC = () => {
             <Space orientation="vertical" size={16} className="w-full">
               <Card title="Kênh hỗ trợ nhanh" className="shadow-sm">
                 <Space orientation="vertical" className="w-full">
-                  <Text>Email: support@KidyEdu.vn</Text>
-                  <Text>Hotline: 1900 xxxx (8h00 - 20h00)</Text>
+                  <Text>Email: meou20t@gmail.com</Text>
+                  <Text>Hotline: 0977511053 (8h00 - 20h00)</Text>
                   <Text>Zalo OA: KidyEdu Vietnam</Text>
                 </Space>
               </Card>
@@ -109,12 +109,12 @@ export const ContactPage: FC = () => {
         <Row gutter={[24, 24]} className="mt-6">
           <Col xs={24} md={8}>
             <Card title="Email hỗ trợ" className="h-full">
-              <Text>support@KidyEdu.vn</Text>
+              <Text>meou20t@gmail.com</Text>
             </Card>
           </Col>
           <Col xs={24} md={8}>
             <Card title="Hotline" className="h-full">
-              <Text>1900 xxxx (8h00 - 20h00)</Text>
+              <Text>0977511053 (8h00 - 20h00)</Text>
             </Card>
           </Col>
           <Col xs={24} md={8}>

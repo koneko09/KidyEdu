@@ -36,7 +36,7 @@ export function buildActionColumn({
     title: 'Thao tác',
     key: 'action',
     fixed: 'right',
-    width: 120,
+    width: 180,
     align: 'center',
     render: (_: any, record: any) => (
       <Space size="small">

@@ -7,23 +7,22 @@ import {
   UserOutlined,
   SettingOutlined,
 } from '@ant-design/icons';
+import { KidyEduLogo } from '@/components/kidyedu-logo';
 import { useAuthStore } from '@/lib/store/auth';
 import { buildLogoutAddress, createLogoutParams } from '@/lib/utils/auth';
 import classNames from 'classnames';
-import { use, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getMinioUrl } from '@/lib/utils/minio';
 
 interface HeaderProps {
   onMenuClick: () => void;
-  title?: string;
   containerClassName?: string;
   headerAdmin?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   onMenuClick,
-  title = 'Kidy Edu',
   containerClassName,
   headerAdmin = false,
 }) => {
@@ -83,7 +82,7 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={onMenuClick}
           className="md:hidden text-base"
         />
-        <div className="text-lg font-bold text-gray-900 hidden md:block">{title}</div>
+        <KidyEduLogo to={headerAdmin ? '/admin/dashboard' : '/'} />
       </div>
       {user && (
         <Space size="large" className="flex items-center">

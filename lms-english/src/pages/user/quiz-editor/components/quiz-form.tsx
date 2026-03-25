@@ -16,9 +16,10 @@ const START_MODE_OPTIONS = [
 interface QuizFormProps {
   form: any;
   isView: boolean;
+  entityName?: string;
 }
 
-export const QuizForm = ({ form, isView }: QuizFormProps) => {
+export const QuizForm = ({ form, isView, entityName = 'quiz' }: QuizFormProps) => {
   const startMode = Form.useWatch('startMode', form);
 
   return (
@@ -36,15 +37,15 @@ export const QuizForm = ({ form, isView }: QuizFormProps) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Form.Item
           name="title"
-          label="Tiêu đề quiz"
-          rules={[{ required: true, message: 'Vui lòng nhập tiêu đề quiz' }]}
+          label={`Tiêu đề ${entityName}`}
+          rules={[{ required: true, message: `Vui lòng nhập tiêu đề ${entityName}` }]}
           className="md:col-span-2"
         >
-          <Input placeholder="Nhập tiêu đề quiz" />
+          <Input placeholder={`Nhập tiêu đề ${entityName}`} />
         </Form.Item>
 
         <Form.Item name="description" label="Mô tả (tuỳ chọn)" className="md:col-span-2">
-          <Input.TextArea rows={2} placeholder="Mô tả ngắn về nội dung quiz" />
+          <Input.TextArea rows={2} placeholder={`Mô tả ngắn về nội dung ${entityName}`} />
         </Form.Item>
 
         <Form.Item name="mode" label="Chế độ phòng">
@@ -66,7 +67,7 @@ export const QuizForm = ({ form, isView }: QuizFormProps) => {
               <DatePicker
                 showTime
                 format="DD/MM/YYYY HH:mm"
-                placeholder="Chọn ngày giờ bắt đầu quiz"
+                placeholder={`Chọn ngày giờ bắt đầu ${entityName}`}
                 className="w-full"
                 onChange={() => {
                   form.validateFields(['lobbyOpenAt', 'joinCloseAt']);
@@ -156,7 +157,7 @@ export const QuizForm = ({ form, isView }: QuizFormProps) => {
       </div>
 
       <Form.Item name="allowLateJoin" valuePropName="checked" className="!mb-0 mt-2">
-        <Checkbox>Cho phép học viên vào phòng sau khi quiz đã bắt đầu</Checkbox>
+        <Checkbox>Cho phép học viên vào phòng sau khi {entityName} đã bắt đầu</Checkbox>
       </Form.Item>
     </Form>
   );

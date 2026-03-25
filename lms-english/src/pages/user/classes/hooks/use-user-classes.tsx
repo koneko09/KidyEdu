@@ -6,6 +6,7 @@ import { commonService, notificationService } from '@/api/service';
 import { useAuthStore } from '@/lib/store/auth';
 import { ClassListType, JoinType } from '@/lib/enums/class';
 import { useNavigate } from 'react-router-dom';
+import { StarOutlined, TeamOutlined } from '@ant-design/icons';
 
 export const useUserClasses = () => {
   const currentUser = useAuthStore((state) => state.currentUser);
@@ -163,9 +164,10 @@ export const useUserClasses = () => {
       {
         key: ClassListType.OWNER.toString(),
         label: (
-          <span>
-            Sở hữu&nbsp;
-            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-xs font-semibold">
+          <span className="inline-flex items-center gap-1.5" style={{ fontFamily: "'Nunito', sans-serif" }}>
+            <StarOutlined />
+            Lớp của tôi&nbsp;
+            <span className="inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 rounded-full bg-violet-100 text-violet-700 text-xs font-bold">
               {(ownedClasses?.length ?? currentUser?.classOwnerIds?.length) || 0}
             </span>
           </span>
@@ -174,9 +176,10 @@ export const useUserClasses = () => {
       {
         key: ClassListType.JOIN.toString(),
         label: (
-          <span>
+          <span className="inline-flex items-center gap-1.5" style={{ fontFamily: "'Nunito', sans-serif" }}>
+            <TeamOutlined />
             Đã tham gia&nbsp;
-            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-green-100 text-green-600 text-xs font-semibold">
+            <span className="inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 rounded-full bg-teal-100 text-teal-700 text-xs font-bold">
               {(joinClasses?.length ?? currentUser?.classJoinIds?.length) || 0}
             </span>
           </span>
@@ -193,6 +196,10 @@ export const useUserClasses = () => {
 
   const activeClasses =
     activeTab === ClassListType.OWNER.toString() ? ownedClasses || [] : joinClasses || [];
+
+  const refreshOwnedClasses = () => {
+    void fetchClassesByType(ClassListType.OWNER);
+  };
 
   return {
     currentUser,
@@ -216,5 +223,6 @@ export const useUserClasses = () => {
     handleDelete,
     handleConfirmDelete,
     handleEdit,
+    refreshOwnedClasses,
   };
 };

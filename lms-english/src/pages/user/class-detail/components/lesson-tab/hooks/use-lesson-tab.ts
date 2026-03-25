@@ -30,6 +30,23 @@ export const useLessonTab = ({ classId }: any) => {
     pageSize: 20,
   });
 
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const resolveJoinableLesson = useCallback(async (lessonId: string) => {
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const latest = await commonService.getById(ENDPOINTS.API_LESSON, lessonId);
+      const latestLesson = latest.data?.data || latest.data;
+
+      if (latestLesson?.id && canJoinLesson(latestLesson)) {
+        return latestLesson;
+      }
+
+      await wait(700);
+    }
+
+    return null;
+  }, []);
+
   const fetchLessons = useCallback(
     async (nextRequest: any) => {
       if (!classId) {
@@ -146,13 +163,27 @@ export const useLessonTab = ({ classId }: any) => {
         if (
           payload?.type === LessonType.INSTANT &&
           classId &&
-          createdLesson?.id &&
-          createdLesson?.roomCode
+          createdLesson?.id
         ) {
-          closeModal();
-          fetchLessons(currentRequestRef.current);
-          navigate(`/user/classes/${classId}/lessons/${createdLesson.id}}`);
-          return true;
+          try {
+            // Với buổi học tức thì, cần mở phòng trước khi điều hướng vào trang meeting.
+            // Nếu vào ngay khi status chưa LIVE hoặc roomCode chưa có sẽ dễ gặp màn trắng/redirect not-found.
+            await lessonService.openRoom(createdLesson.id);
+            const latestLesson = await resolveJoinableLesson(createdLesson.id);
+
+            if (latestLesson?.id && canJoinLesson(latestLesson)) {
+              closeModal();
+              fetchLessons(currentRequestRef.current);
+              navigate(`/user/classes/${classId}/lessons/${latestLesson.id}`);
+              return true;
+            }
+
+            notificationService.error('Phòng học chưa sẵn sàng, vui lòng thử mở lại sau vài giây');
+            return false;
+          } catch {
+            notificationService.error('Không thể mở phòng học trực tuyến');
+            return false;
+          }
         }
       }
 
@@ -185,8 +216,7 @@ export const useLessonTab = ({ classId }: any) => {
         const response = await lessonService.openRoom(lesson.id);
 
         if (response.data?.isSuccess === false) {
-          const latest = await commonService.getById(ENDPOINTS.API_LESSON, lesson.id);
-          const latestLesson = latest.data?.data || latest.data;
+          const latestLesson = await resolveJoinableLesson(lesson.id);
 
           if (!latestLesson || !canJoinLesson(latestLesson)) {
             notificationService.error(response.data?.message || 'Mở phòng học thất bại');
@@ -197,8 +227,7 @@ export const useLessonTab = ({ classId }: any) => {
         fetchLessons(currentRequestRef.current);
       } catch {
         try {
-          const latest = await commonService.getById(ENDPOINTS.API_LESSON, lesson.id);
-          const latestLesson = latest.data?.data || latest.data;
+          const latestLesson = await resolveJoinableLesson(lesson.id);
 
           if (!latestLesson || !canJoinLesson(latestLesson)) {
             notificationService.error('Có lỗi khi mở phòng học');
@@ -212,7 +241,7 @@ export const useLessonTab = ({ classId }: any) => {
 
       navigate(`/user/classes/${classId}/lessons/${lesson.id}`);
     },
-    [classId, currentUser?.classOwnerIds, fetchLessons, navigate]
+    [classId, currentUser?.classOwnerIds, fetchLessons, navigate, resolveJoinableLesson]
   );
 
   const joinMeeting = useCallback(

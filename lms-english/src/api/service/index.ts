@@ -14,3 +14,6 @@ export { classService } from './class';
 export { lessonService } from './lesson';
 export { lessonAttendanceService } from './lesson-attendance';
 export { questionService } from './question';
+export { classDocumentService } from './class-document';
+export { adminDashboardService } from './admin-dashboard';
+export type { AdminDashboardOverview } from './admin-dashboard';

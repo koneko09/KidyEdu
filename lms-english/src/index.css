@@ -26,3 +26,145 @@
 .class-detail-tabs .ant-tabs-nav-wrap {
   margin-left: 20px;
 }
+
+/* Kid-friendly class detail tabs - colorful bubble style */
+.class-detail-tabs-kids .ant-tabs-tab {
+  border-radius: 9999px !important;
+  padding: 8px 20px !important;
+  font-weight: 600 !important;
+  font-family: 'Fredoka', 'Nunito', sans-serif !important;
+  transition: all 0.3s ease !important;
+}
+.class-detail-tabs-kids .ant-tabs-tab:hover {
+  transform: translateY(-2px);
+}
+.class-detail-tabs-kids .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: white !important;
+}
+.class-detail-tabs-kids .ant-tabs-tab.ant-tabs-tab-active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+}
+.class-detail-tabs-kids .ant-tabs-ink-bar {
+  display: none !important;
+}
+.class-detail-tabs-kids .ant-tabs-nav::before {
+  display: none !important;
+}
+.class-detail-tabs-kids .ant-tabs-nav-list {
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
+/* Trang danh sách lớp — tab bong bóng (giống class detail) */
+.classes-tabs-kids .ant-tabs-tab {
+  border-radius: 9999px !important;
+  padding: 8px 20px !important;
+  font-weight: 600 !important;
+  font-family: 'Nunito', sans-serif !important;
+  transition: all 0.3s ease !important;
+}
+.classes-tabs-kids .ant-tabs-tab:hover {
+  transform: translateY(-2px);
+}
+.classes-tabs-kids .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: white !important;
+}
+.classes-tabs-kids .ant-tabs-tab.ant-tabs-tab-active {
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%) !important;
+  box-shadow: 0 4px 15px rgba(234, 88, 12, 0.35) !important;
+}
+.classes-tabs-kids .ant-tabs-ink-bar {
+  display: none !important;
+}
+.classes-tabs-kids .ant-tabs-nav::before {
+  display: none !important;
+}
+.classes-tabs-kids .ant-tabs-nav-list {
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+}
+
+/* Kahoot Quiz Animations */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-100vh) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 20px rgba(255, 255, 255, 0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s ease-out forwards;
+}
+
+.animate-confetti-fall {
+  animation: confettiFall 3s ease-in forwards;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* Kid-friendly quiz result animations */
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes starPulse {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.2) rotate(10deg); }
+}
+
+@keyframes floatSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-bounce-in {
+  animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+.animate-star-pulse {
+  animation: starPulse 1.5s ease-in-out infinite;
+}
+
+.animate-float-soft {
+  animation: floatSoft 3s ease-in-out infinite;
+}

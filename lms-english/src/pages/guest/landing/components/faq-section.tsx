@@ -115,8 +115,8 @@ export const FAQSection = () => {
             Vẫn còn câu hỏi?
           </Title>
           <Paragraph className="text-gray-600 mb-4">
-            Liên hệ với chúng tôi qua email <strong>support@KidyEdu.vn</strong> hoặc gọi{' '}
-            <strong>1900 xxxx</strong>
+            Liên hệ với chúng tôi qua email <strong>meou20t@gmail.com</strong> hoặc gọi{' '}
+            <strong>0977511053</strong>
           </Paragraph>
           <Paragraph className="text-sm text-gray-500">
             Chúng tôi phản hồi trong vòng 24 giờ (thường là nhanh hơn nhiều!)

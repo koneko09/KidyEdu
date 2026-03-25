@@ -1,6 +1,6 @@
-import { Form, Input, Select, DatePicker, Tag } from 'antd';
+import { Button, Form, Input, Modal, Select, DatePicker, Tag, Tooltip } from 'antd';
 import type { ColumnType } from 'antd/es/table';
-import { UserOutlined } from '@ant-design/icons';
+import { LockOutlined, UnlockOutlined, UserOutlined } from '@ant-design/icons';
 import { AvatarUpload } from '@/components';
 import { BaseDataTable } from '@/components/base-data-table';
 import { convertToFormData } from '@/lib/utils/common';
@@ -11,10 +11,22 @@ import { FilterType } from '@/lib/enums/filter';
 import { Gender, GenderLabels, UserStatus, UserStatusLabels } from '@/lib/enums/status';
 import { GenderOptions, UserStatusOptions } from '@/lib/constants';
 import dayjs from 'dayjs';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { commonService, notificationService, userService } from '@/api/service';
+import { useAuthStore } from '@/lib/store/auth';
 
 export const AdminUsersPage = () => {
+  const refreshTableRef = useRef<(() => void) | null>(null);
+  const currentUserId = useAuthStore((s) => s.currentUser?.id);
+
+  const extraAction = (record: any) => (
+    <LockUserButton
+      record={record}
+      currentUserId={currentUserId}
+      onSuccess={() => refreshTableRef.current?.()}
+    />
+  );
+
   return (
     <div className="p-6 bg-white rounded shadow ">
       <h1 className="text-2xl font-bold mb-6">Quản lý người dùng</h1>
@@ -30,10 +42,70 @@ export const AdminUsersPage = () => {
         visibleEdit={true}
         visibleDelete={true}
         transformBeforeSubmit={(values) => convertToFormData(values)}
+        extraAction={extraAction}
+        onFetchDataReady={(fn) => {
+          refreshTableRef.current = fn;
+        }}
       />
     </div>
   );
 };
+
+function LockUserButton({
+  record,
+  currentUserId,
+  onSuccess,
+}: {
+  record: any;
+  currentUserId?: string;
+  onSuccess: () => void;
+}) {
+  const isSelf = record?.id && currentUserId && String(record.id) === String(currentUserId);
+  const isActive = record?.status === UserStatus.ACTIVE;
+
+  const handleClick = () => {
+    if (isSelf) {
+      notificationService.warning('Không thể khóa chính tài khoản đang đăng nhập.');
+      return;
+    }
+    Modal.confirm({
+      title: isActive ? 'Khóa tài khoản?' : 'Mở khóa tài khoản?',
+      content: isActive
+        ? `Người dùng "${record.userName ?? ''}" sẽ không sử dụng được hệ thống cho đến khi được mở khóa.`
+        : `Cho phép "${record.userName ?? ''}" đăng nhập trở lại?`,
+      okText: isActive ? 'Khóa' : 'Mở khóa',
+      okButtonProps: isActive ? { danger: true } : {},
+      cancelText: 'Hủy',
+      onOk: async () => {
+        try {
+          const res = await userService.setLockStatus(ENDPOINTS.API_USER, record.id, isActive);
+          const body = res.data as { isSuccess?: boolean; message?: string };
+          if (body?.isSuccess === false) {
+            notificationService.error(body?.message || 'Thao tác thất bại');
+            return;
+          }
+          notificationService.success(body?.message || (isActive ? 'Đã khóa tài khoản.' : 'Đã mở khóa.'));
+          onSuccess();
+        } catch (e: unknown) {
+          const msg = e && typeof e === 'object' && 'message' in e ? String((e as Error).message) : 'Lỗi mạng';
+          notificationService.error(msg);
+        }
+      },
+    });
+  };
+
+  return (
+    <Tooltip title={isSelf ? 'Không thể khóa chính bạn' : isActive ? 'Khóa tài khoản' : 'Mở khóa'}>
+      <Button
+        type="text"
+        icon={isActive ? <LockOutlined /> : <UnlockOutlined />}
+        onClick={handleClick}
+        disabled={!!isSelf}
+        className={isActive ? 'text-amber-600' : 'text-green-600'}
+      />
+    </Tooltip>
+  );
+}
 
 // Columns definition
 const columns: ColumnType<any>[] = [

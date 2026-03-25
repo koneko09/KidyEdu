@@ -8,7 +8,7 @@ import { convertToFormData } from '@/lib/utils/common';
  * Builds FormData when the payload contains media files,
  * otherwise returns the plain JSON payload.
  */
-function buildQuestionPayload(payload: any): FormData | Record<string, any> {
+function buildQuestionPayload(payload: any): FormData {
   const {
     imageFile,
     audioFile,

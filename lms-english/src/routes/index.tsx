@@ -29,8 +29,10 @@ import { UserAssignments } from '@/pages/user/assignments/index';
 import { UserGradesPage } from '@/pages/user/grades/index';
 import { UserQuizHostPage } from '@/pages/user/quiz-host/index';
 import { UserQuizPlayerPage } from '@/pages/user/quiz-player';
+import { UserQuizResultsPage } from '@/pages/user/quiz-results';
 import { UserQuestionsPage } from '@/pages/user/questions';
 import { UserQuizEditorPage } from '@/pages/user/quiz-editor';
+import { AssignmentBuilderPage } from '@/pages/user/assignment-builder';
 import { UserMeetingPage } from '@/pages/user/meeting';
 import { UserDashboardPage } from '@/pages/user/dashboard';
 import { NotFoundPage, UnauthorizedPage } from '@/pages/error';
@@ -191,6 +193,14 @@ export const router = createBrowserRouter([
         element: <UserQuizEditorPage />,
       },
       {
+        path: 'classes/:classId/assignments/new',
+        element: <AssignmentBuilderPage />,
+      },
+      {
+        path: 'classes/:classId/assignments/:assignmentId',
+        element: <AssignmentBuilderPage />,
+      },
+      {
         path: 'classes/:classId/lessons/:lessonId',
         loader: meetingLessonLoader,
         element: <UserMeetingPage />,
@@ -218,6 +228,10 @@ export const router = createBrowserRouter([
       {
         path: 'quiz-play/:sessionId',
         element: <UserQuizPlayerPage />,
+      },
+      {
+        path: 'quiz-results/:sessionId',
+        element: <UserQuizResultsPage />,
       },
       {
         path: 'meeting',

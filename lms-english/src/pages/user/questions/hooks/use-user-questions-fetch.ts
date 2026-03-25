@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ENDPOINTS } from '@/api/endpoint';
 import { questionService, notificationService } from '@/api/service';
-import { FilterOperator, FilterType } from '@/lib/enums/filter';
 import { useAuthStore } from '@/lib/store/auth';
 
 export function useUserQuestionsFetch() {
@@ -14,10 +13,14 @@ export function useUserQuestionsFetch() {
   const currentRequestRef = useRef<any>({
     pageIndex: 1,
     pageSize: 20,
+    orderByColumn: 'CreatedDate',
+    orderByType: 'DESC',
   });
   const [requestSnapshot, setRequestSnapshot] = useState<any>({
     pageIndex: 1,
     pageSize: 20,
+    orderByColumn: 'CreatedDate',
+    orderByType: 'DESC',
   });
   const lastFetchedUserIdRef = useRef<string | null>(null);
 
@@ -27,18 +30,12 @@ export function useUserQuestionsFetch() {
         currentRequestRef.current = nextRequest;
         setRequestSnapshot(nextRequest);
 
-        const filterDefault: any = {
-          filterFields: ['CreatedBy'],
-          value: currentUser?.id,
-          condition: FilterOperator.EQUALS,
-          filterType: FilterType.INPUT,
-        };
-
+        // Phạm vi câu hỏi do backend xử lý (câu của bạn + câu công khai); không lọc CreatedBy ở client.
         const response = await questionService.getList(ENDPOINTS.API_QUESTION, {
           ...nextRequest,
-          filters: nextRequest.filters
-            ? JSON.stringify([...nextRequest.filters, filterDefault])
-            : JSON.stringify([filterDefault]),
+          filters: nextRequest.filters?.length
+            ? JSON.stringify(nextRequest.filters)
+            : undefined,
         });
 
         if (response.data?.isSuccess === false) {
@@ -57,7 +54,7 @@ export function useUserQuestionsFetch() {
         setTotalRow(0);
       }
     },
-    [currentUser]
+    []
   );
 
   useEffect(() => {

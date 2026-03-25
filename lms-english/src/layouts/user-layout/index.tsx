@@ -40,26 +40,25 @@ const UserLayout: React.FC = () => {
   };
 
   return (
-    <Layout className="h-screen bg-white flex flex-col overflow-hidden">
+    <Layout className="h-screen flex flex-col overflow-hidden" style={{ background: 'linear-gradient(180deg, #fefce8 0%, #fef9c3 100%)' }}>
       {contextHolder}
       <AppScrollTop />
       {/* Header */}
       <Header
-        containerClassName="!bg-slate-50 !border-none !shadow-none"
-        title="Kidy Edu"
+        containerClassName="!bg-white !border-b-2 !border-amber-200/60 !shadow-sm"
         onMenuClick={handleSidebarToggle}
       />
 
       {/* Main Layout */}
-      <Layout className="flex-1 overflow-hidden !bg-slate-50 px-4 md:px-0">
+      <Layout className="flex-1 overflow-hidden px-4 md:px-0" style={{ background: 'linear-gradient(90deg, #fefce8 0%, #fef9c3 100%)' }}>
         {/* Sidebar - Desktop only */}
         {!isMobile && (
           <Sidebar
             menuThemeCustom={menuTheme}
-            containerSideClassName="!bg-slate-50 !border-none"
+            containerSideClassName="!border-r-2 !border-amber-200/40"
             collapsed={collapsed}
             isDrawer={false}
-            containerMenuClassName="!bg-slate-50"
+            containerMenuClassName="!bg-amber-50/80"
           />
         )}
 
@@ -67,17 +66,17 @@ const UserLayout: React.FC = () => {
         {isMobile && (
           <Sidebar
             menuThemeCustom={menuTheme}
-            containerDrawerClassName="!bg-slate-50"
+            containerDrawerClassName="!bg-amber-50"
             collapsed={collapsed}
             isDrawer={true}
             onDrawerClose={() => setCollapsed(true)}
-            containerMenuClassName="!bg-slate-50"
+            containerMenuClassName="!bg-amber-50"
           />
         )}
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto bg-white md:rounded-tl-4xl">
-          <MainContent contentClassName="bg-white ">
+        <div className="flex-1 overflow-y-auto md:rounded-tl-3xl md:shadow-inner" style={{ background: 'linear-gradient(180deg, #fffbeb 0%, #fefce8 100%)' }}>
+          <MainContent contentClassName="">
             <Outlet />
           </MainContent>
         </div>

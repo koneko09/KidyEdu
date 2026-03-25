@@ -20,4 +20,8 @@ export const userService = {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
+  /** Admin: khóa (locked: true) / mở khóa (locked: false) */
+  setLockStatus(url: string, id: string, locked: boolean) {
+    return axiosClient.put(`${url}/${id}/lock-status`, { locked });
+  },
 };

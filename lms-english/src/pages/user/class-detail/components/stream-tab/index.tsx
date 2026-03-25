@@ -12,7 +12,6 @@ interface StreamTabProps {
 }
 
 export const StreamTab: FC<StreamTabProps> = ({ classroom, onClassroomUpdate }) => {
-  const user = useAuthStore((state) => state.currentUser);
   const getCurrentUser = useAuthStore((state) => state.getCurrentUser);
   const { menuItems } = useStreamTab({ classroom, onClassroomUpdate });
 
@@ -23,7 +22,7 @@ export const StreamTab: FC<StreamTabProps> = ({ classroom, onClassroomUpdate }) 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
       <JoinCodePanel joinCode={classroom?.joinCode} menuItems={menuItems} />
-      <StreamMainContent classroom={classroom} user={user} />
+      <StreamMainContent classroom={classroom} />
     </div>
   );
 };

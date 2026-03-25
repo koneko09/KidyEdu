@@ -3,19 +3,27 @@ import { Button, Space } from 'antd';
 interface EditorHeaderProps {
   isView: boolean;
   isCreate: boolean;
+  entityName?: string;
   backUrl: string;
   onBack: (url: string) => void;
   onSave: () => void;
 }
 
-export const EditorHeader = ({ isView, isCreate, backUrl, onBack, onSave }: EditorHeaderProps) => (
+export const EditorHeader = ({
+  isView,
+  isCreate,
+  entityName = 'quiz',
+  backUrl,
+  onBack,
+  onSave,
+}: EditorHeaderProps) => (
   <div className="flex items-center justify-between">
     <h1 className="text-2xl font-bold">
       {isView
-        ? 'Chi tiết câu hỏi trắc nghiệm'
+        ? `Chi tiết ${entityName}`
         : isCreate
-          ? 'Thêm mới câu hỏi trắc nghiệm'
-          : 'Chỉnh sửa câu hỏi trắc nghiệm'}
+          ? `Tạo ${entityName} mới`
+          : `Chỉnh sửa ${entityName}`}
     </h1>
     <Space>
       <Button onClick={() => onBack(backUrl)}>Quay lại</Button>

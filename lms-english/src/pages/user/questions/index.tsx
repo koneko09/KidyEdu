@@ -1,12 +1,16 @@
 import { useMemo } from 'react';
+import { useAuthStore } from '@/lib/store/auth';
 import { ConfirmModal } from '@/components/confirm-modal';
 import { QuestionFormModal } from './components/question-form-modal';
 import { QuestionsToolbar } from './components/questions-toolbar';
 import { QuestionsContent } from './components/questions-content';
 import { useUserQuestions } from './hooks/use-user-questions';
-import { buildQuestionCollapseItems } from './utils';
+import { buildQuestionCollapseItems, groupQuestionsByDifficulty } from './utils';
 
 export const UserQuestionsPage = () => {
+  const currentUser = useAuthStore((state) => state.currentUser);
+  const currentUserId = currentUser?.id;
+
   const {
     questions,
     totalRow,
@@ -31,25 +35,40 @@ export const UserQuestionsPage = () => {
     setDeleteId,
   } = useUserQuestions();
 
-  const collapseItems = useMemo(
-    () =>
-      buildQuestionCollapseItems(
-        questions,
-        requestSnapshot.pageIndex || 1,
-        requestSnapshot.pageSize || 20,
+  const groupedCollapseSections = useMemo(() => {
+    const baseStartIndex =
+      ((requestSnapshot.pageIndex || 1) - 1) * (requestSnapshot.pageSize || 20) + 1;
+    const grouped = groupQuestionsByDifficulty(questions);
+    let currentStart = baseStartIndex;
+
+    return grouped.map((group) => {
+      const items = buildQuestionCollapseItems(
+        group.items,
+        currentStart,
         openViewModal,
         openEditModal,
         handleDelete
-      ),
-    [
-      questions,
-      requestSnapshot.pageIndex,
-      requestSnapshot.pageSize,
-      openViewModal,
-      openEditModal,
-      handleDelete,
-    ]
-  );
+      );
+
+      currentStart += group.items.length;
+
+      return {
+        key: String(group.difficulty),
+        title: group.meta?.text || 'Khác',
+        color: group.meta?.color || 'default',
+        count: group.items.length,
+        items,
+      };
+    });
+  }, [
+    questions,
+    requestSnapshot.pageIndex,
+    requestSnapshot.pageSize,
+    openViewModal,
+    openEditModal,
+    handleDelete,
+    currentUserId,
+  ]);
 
   return (
     <div className="p-6 bg-white rounded space-y-6">
@@ -65,7 +84,7 @@ export const UserQuestionsPage = () => {
 
       <QuestionsContent
         questions={questions}
-        collapseItems={collapseItems}
+        groupedCollapseSections={groupedCollapseSections}
         requestSnapshot={requestSnapshot}
         totalRow={totalRow}
         handlePageChange={handlePageChange}

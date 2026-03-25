@@ -1,5 +1,6 @@
 import { Row, Col, Typography, Space, Divider, Layout } from 'antd';
-import { RocketOutlined, LockOutlined, CheckCircleOutlined } from '@ant-design/icons';
+import { LockOutlined, CheckCircleOutlined } from '@ant-design/icons';
+import { KidyEduLogo } from '@/components/kidyedu-logo';
 
 const { Footer } = Layout;
 const { Title, Paragraph, Text } = Typography;
@@ -10,9 +11,8 @@ export const FooterSection = () => {
       <div className="max-w-6xl mx-auto">
         <Row gutter={[48, 48]} className="mb-12">
           <Col xs={24} md={6}>
-            <div className="flex items-center gap-2 mb-4">
-              <RocketOutlined className="text-2xl text-blue-400" />
-              <span className="text-lg font-bold text-white">KidyEdu</span>
+            <div className="mb-4">
+              <KidyEduLogo to="/" iconClassName="text-blue-400" textClassName="text-white text-lg" />
             </div>
             <Paragraph className="text-gray-400 text-sm mb-4">
               Hệ thống quản lý lớp học tiếng Anh tiểu học. Quiz vui như game, huy hiệu động lực, phụ
@@ -31,8 +31,8 @@ export const FooterSection = () => {
             </div>
 
             <Space orientation="vertical" size="small" className="text-gray-400 text-sm">
-              <Text className="text-gray-400">📧 support@kidyedu.vn</Text>
-              <Text className="text-gray-400">📞 1900 xxxx (8h - 20h)</Text>
+              <Text className="text-gray-400">📧 meou20t@gmail.com</Text>
+              <Text className="text-gray-400">📞 0977511053 (8h - 20h)</Text>
               <Text className="text-gray-400">📍 Hà Nội, Việt Nam</Text>
             </Space>
           </Col>

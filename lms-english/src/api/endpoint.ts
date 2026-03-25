@@ -43,10 +43,15 @@ export const ENDPOINTS = {
   API_QUIZ_SESSION: `/QuizSession`,
   API_REALTIME_QUIZ: `/realtime-quiz`,
 
+  // Class documents/materials
+  API_CLASS_DOCUMENT: `/ClassDocument`,
+
   // Other
   API_BADGE: `/Badge`,
   API_PAYMENT: `/Payment`,
   API_ADMIN_CLASS: `/admin/AdminClass`,
+  /** Thống kê dashboard quản trị — GET .../overview */
+  API_ADMIN_DASHBOARD: `/admin/dashboard`,
   API_FILE_STORAGE: `/FileStorage`,
 } as const;
 

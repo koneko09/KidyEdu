@@ -3,14 +3,19 @@ import { useNavigate } from 'react-router-dom';
 
 import { ENDPOINTS, HUB_ENDPOINTS } from '@/api/endpoint';
 import { commonService, notificationService } from '@/api/service';
+import { realtimeQuizService } from '@/api/service/realtime-quiz';
 import { buildHubUrl, signalRHub } from '@/api/service/hub';
 import { FilterOperator, FilterType } from '@/lib/enums/filter';
+import { QuizSessionStatus } from '@/lib/enums/status';
 
-export const useQuizTab = ({ classId }: any) => {
+const ASSIGNMENT_MARKER = '[ASSIGNMENT]';
+
+export const useQuizTab = ({ classId, canManage }: { classId?: string; canManage?: boolean }) => {
   const navigate = useNavigate();
 
   const [quizSessions, setQuizSessions] = useState<any[]>([]);
   const [totalRow, setTotalRow] = useState(0);
+  const [completedSessionIds, setCompletedSessionIds] = useState<Set<string>>(new Set());
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
@@ -18,13 +23,13 @@ export const useQuizTab = ({ classId }: any) => {
   const currentRequestRef = useRef<any>({
     pageIndex: 1,
     pageSize: 20,
-    orderByColumn: 'LobbyOpenAt',
+    orderByColumn: 'CreatedDate',
     orderByType: 'DESC',
   });
   const [requestSnapshot, setRequestSnapshot] = useState<any>({
     pageIndex: 1,
     pageSize: 20,
-    orderByColumn: 'LobbyOpenAt',
+    orderByColumn: 'CreatedDate',
     orderByType: 'DESC',
   });
 
@@ -62,8 +67,17 @@ export const useQuizTab = ({ classId }: any) => {
         }
 
         const data = response.data?.data || response.data;
-        setQuizSessions(data?.list || []);
-        setTotalRow(data?.totalRow || 0);
+        const allSessions = data?.list || [];
+        const pureQuizSessions = allSessions.filter(
+          (item: any) => !String(item?.description || '').includes(ASSIGNMENT_MARKER)
+        );
+        const sorted = [...pureQuizSessions].sort((a, b) => {
+          const dateA = new Date(a?.createdDate ?? a?.CreatedDate ?? 0).getTime();
+          const dateB = new Date(b?.createdDate ?? b?.CreatedDate ?? 0).getTime();
+          return dateB - dateA;
+        });
+        setQuizSessions(sorted);
+        setTotalRow(pureQuizSessions.length);
       } catch (error: any) {
         notificationService.error('Lỗi khi tải danh sách quiz', error?.message);
         setQuizSessions([]);
@@ -76,6 +90,40 @@ export const useQuizTab = ({ classId }: any) => {
   useEffect(() => {
     fetchQuizSessions(currentRequestRef.current);
   }, [fetchQuizSessions]);
+
+  // Học sinh: kiểm tra quiz đã làm xong (có kết quả để xem)
+  useEffect(() => {
+    if (canManage || quizSessions.length === 0) return;
+    const endedIds = quizSessions
+      .filter((s: any) => s?.status === QuizSessionStatus.Ended && s?.id)
+      .map((s: any) => String(s.id));
+    if (endedIds.length === 0) {
+      setCompletedSessionIds(new Set());
+      return;
+    }
+    const checkCompleted = async () => {
+      const completed = new Set<string>();
+      await Promise.all(
+        endedIds.map(async (id: string) => {
+          try {
+            const res = await realtimeQuizService.getMyQuizResults(id);
+            const raw: any = res?.data;
+            const view = raw?.data ?? raw;
+            if (view?.totalQuestions != null) completed.add(id);
+          } catch {
+            /* chưa làm hoặc chưa có kết quả */
+          }
+        })
+      );
+      setCompletedSessionIds(completed);
+    };
+    void checkCompleted();
+  }, [canManage, quizSessions]);
+
+  const handleViewMyResults = (record: any) => {
+    if (!record?.id) return;
+    navigate(`/user/quiz-results/${record.id}`);
+  };
 
   // Lắng nghe sự kiện SignalR để cập nhật trạng thái session trong list
   useEffect(() => {
@@ -103,6 +151,34 @@ export const useQuizTab = ({ classId }: any) => {
   const handleJoin = (record: any) => {
     if (!record?.id) return;
     navigate(`/user/quiz-play/${record.id}`);
+  };
+
+  const handleStart = (record: any) => {
+    if (!record?.id) return;
+    navigate(`/user/quiz-host?sessionId=${record.id}&classId=${classId}`);
+  };
+
+  const handleOpenLobby = async (record: any) => {
+    if (!record?.id) return;
+    try {
+      await realtimeQuizService.openLobbySession(record.id);
+      navigate(`/user/quiz-host?sessionId=${record.id}&classId=${classId}`);
+    } catch (error: any) {
+      notificationService.error(
+        error?.response?.data?.message || 'Không thể mở phòng chờ.'
+      );
+    }
+  };
+
+  const [statsOpen, setStatsOpen] = useState(false);
+  const [statsSessionId, setStatsSessionId] = useState<string | null>(null);
+  const [statsSessionTitle, setStatsSessionTitle] = useState<string>('');
+
+  const handleViewStats = (record: any) => {
+    if (!record?.id) return;
+    setStatsSessionId(record.id);
+    setStatsSessionTitle(record.title || 'Quiz');
+    setStatsOpen(true);
   };
 
   const handleDelete = (id: string) => {
@@ -200,10 +276,18 @@ export const useQuizTab = ({ classId }: any) => {
   return {
     quizSessions,
     totalRow,
+    completedSessionIds,
     deleteOpen,
     resetKey,
     requestSnapshot,
+    statsOpen,
+    statsSessionId,
+    statsSessionTitle,
     handleJoin,
+    handleStart,
+    handleOpenLobby,
+    handleViewStats,
+    handleViewMyResults,
     handleDelete,
     handleConfirmDelete,
     openCreatePage,
@@ -214,5 +298,6 @@ export const useQuizTab = ({ classId }: any) => {
     handlePageChange,
     setDeleteOpen,
     setDeleteId,
+    setStatsOpen,
   };
 };

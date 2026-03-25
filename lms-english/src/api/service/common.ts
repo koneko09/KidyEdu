@@ -16,4 +16,7 @@ export const commonService = {
   delete(url: string, id: string) {
     return axiosClient.delete(`${url}/${id}`);
   },
+  post(url: string, data?: any) {
+    return axiosClient.post(url, data);
+  },
 };

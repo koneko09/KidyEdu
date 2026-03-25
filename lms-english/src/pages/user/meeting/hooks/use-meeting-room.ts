@@ -77,18 +77,23 @@ export const useMeetingRoom = () => {
   };
 
   const handleEndLesson = async () => {
-    if (endLessonCalledRef.current || !lessonId || !isClassOwner) {
+    if (endLessonCalledRef.current || !lessonId || !classId) {
       return;
     }
 
-    endLessonCalledRef.current = true;
-
-    try {
-      await lessonService.endLesson(lessonId);
-      navigate(`/user/classes/${classId}?tab=lessons`);
-    } catch {
-      endLessonCalledRef.current = false;
-      notificationService.warning('Có lỗi khi kết thúc buổi học');
+    if (isClassOwner) {
+      endLessonCalledRef.current = true;
+      try {
+        await lessonService.endLesson(lessonId);
+        navigate(`/user/classes/${classId}?tab=lessons`);
+      } catch {
+        endLessonCalledRef.current = false;
+        notificationService.warning('Có lỗi khi kết thúc buổi học');
+      }
+    } else {
+      // Học sinh: buổi học đã kết thúc hoặc rời phòng → ghi nhận rời + chuyển về trang lớp
+      void handleLeaveAttendance();
+      navigate(`/user/classes/${classId}?tab=lessons&lessonEnded=1`);
     }
   };
 

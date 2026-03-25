@@ -10,3 +10,5 @@ export type { PermissionModalProps } from './permission';
 export { AvatarUpload } from './avatar-upload';
 export { FileInput } from './file-input';
 export type { FileInputProps } from './file-input';
+export { KidyEduLogo } from './kidyedu-logo';
+export type { KidyEduLogoProps } from './kidyedu-logo';

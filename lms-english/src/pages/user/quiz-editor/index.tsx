@@ -12,12 +12,18 @@ export const UserQuizEditorPage = () => {
     form,
     isView,
     isCreate,
+    isAssignmentBuilder,
     backUrl,
+    questions,
+    questionTotalRow,
+    questionRequest,
     selectedQuestions,
     selectedQuestionIds,
     handleSave,
     toggleQuestion,
     handleUpdateQuestion,
+    handleQuestionSearch,
+    handleQuestionPageChange,
   } = useQuizEditor();
 
   return (
@@ -25,6 +31,7 @@ export const UserQuizEditorPage = () => {
       <EditorHeader
         isView={isView}
         isCreate={isCreate}
+        entityName={isAssignmentBuilder ? 'bài tập' : 'quiz'}
         backUrl={backUrl}
         onBack={(url) => navigate(url)}
         onSave={handleSave}
@@ -35,6 +42,11 @@ export const UserQuizEditorPage = () => {
       <Divider>Ngân hàng câu hỏi</Divider>
       <QuestionBankList
         isView={isView}
+        questions={questions}
+        questionTotalRow={questionTotalRow}
+        questionRequest={questionRequest}
+        onSearch={handleQuestionSearch}
+        onPageChange={handleQuestionPageChange}
         selectedQuestionIds={selectedQuestionIds}
         onToggleQuestion={toggleQuestion}
       />

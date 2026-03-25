@@ -1,13 +1,13 @@
 import { Button, Dropdown, Layout, Space } from 'antd';
-import { MenuOutlined, RocketOutlined } from '@ant-design/icons';
+import { MenuOutlined } from '@ant-design/icons';
 import { useEffect, useState, type FC } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/lib/store/auth';
+import { KidyEduLogo } from '@/components/kidyedu-logo';
 
 const { Header } = Layout;
 
 const navItems = [
-  { label: 'Trang chủ', to: '/' },
   { label: 'Tính năng', to: '/#features', sectionId: 'features' },
   { label: 'Quy trình', to: '/#how-it-works', sectionId: 'how-it-works' },
   { label: 'Câu hỏi', to: '/#faq', sectionId: 'faq' },
@@ -70,10 +70,7 @@ export const HeaderSection: FC = () => {
           boxShadow: '0 2px 12px rgba(15, 23, 42, 0.06)',
         }}
       >
-        <Link to="/" className="flex items-center gap-2 text-gray-900 font-bold text-lg">
-          <RocketOutlined className="text-blue-600" />
-          <span>KidyEdu</span>
-        </Link>
+        <KidyEduLogo to="/" />
 
         <div className="hidden lg:block space-x-6">
           <Space size="large" className="hidden lg:flex">

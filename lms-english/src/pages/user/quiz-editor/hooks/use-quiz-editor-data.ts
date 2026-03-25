@@ -4,7 +4,6 @@ import { ENDPOINTS } from '@/api/endpoint';
 import { commonService, questionService, notificationService } from '@/api/service';
 
 import type { PaginationRequest } from '@/lib/types';
-import { FilterOperator, FilterType } from '@/lib/enums';
 import dayjs from 'dayjs';
 
 export const useQuizEditorData = ({ form, classId, quizId, isCreate, currentUserId }: any) => {
@@ -15,20 +14,9 @@ export const useQuizEditorData = ({ form, classId, quizId, isCreate, currentUser
   const [questionRequest, setQuestionRequest] = useState<PaginationRequest>({
     pageIndex: 1,
     pageSize: 20,
-    filters: [
-      {
-        filterFields: ['CreatedBy'],
-        value: currentUserId,
-        condition: FilterOperator.EQUALS,
-        filterType: FilterType.INPUT,
-      },
-      {
-        filterFields: ['IsPublic'],
-        value: true,
-        condition: FilterOperator.EQUALS,
-        filterType: FilterType.CHECKBOX,
-      },
-    ],
+    filters: undefined,
+    orderByColumn: 'CreatedDate',
+    orderByType: 'DESC',
   });
 
   const fetchQuestions = useCallback(async () => {
@@ -38,7 +26,9 @@ export const useQuizEditorData = ({ form, classId, quizId, isCreate, currentUser
 
     const response = await questionService.getList(ENDPOINTS.API_QUESTION, {
       ...questionRequest,
-      filters: JSON.stringify(questionRequest.filters || []),
+      filters: questionRequest.filters?.length
+        ? JSON.stringify(questionRequest.filters)
+        : undefined,
     });
 
     if (response.data?.isSuccess === false) {
@@ -46,7 +36,14 @@ export const useQuizEditorData = ({ form, classId, quizId, isCreate, currentUser
     }
 
     const data = response.data?.data || response.data;
-    setQuestions(data?.list || []);
+    const list = data?.list || [];
+    // Sắp xếp theo mức độ khó: Cơ bản (0) -> Trung bình (1) -> Nâng cao (2)
+    const sorted = [...list].sort((a: any, b: any) => {
+      const diffA = a.difficulty ?? 0;
+      const diffB = b.difficulty ?? 0;
+      return diffA - diffB;
+    });
+    setQuestions(sorted);
     setQuestionTotalRow(data?.totalRow || 0);
   }, [currentUserId, questionRequest]);
 
@@ -103,5 +100,6 @@ export const useQuizEditorData = ({ form, classId, quizId, isCreate, currentUser
     questionTotalRow,
     questionRequest,
     setQuestionRequest,
+    fetchQuestions,
   };
 };

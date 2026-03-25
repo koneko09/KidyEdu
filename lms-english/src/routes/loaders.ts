@@ -125,17 +125,18 @@ export const meetingLessonLoader = async ({
     const isSuccess = response?.data?.isSuccess;
     const lesson = response?.data?.data;
 
-    if (
-      !isSuccess ||
-      !lesson ||
-      String(lesson.classId) !== classId ||
-      lesson.status !== LessonStatus.LIVE
-    ) {
+    if (!isSuccess || !lesson || String(lesson.classId) !== classId) {
       throw redirect('/not-found');
     }
 
+    // Buổi học đã kết thúc: chuyển về trang lớp học thay vì 404
+    if (lesson.status !== LessonStatus.LIVE) {
+      throw redirect(`/user/classes/${classId}?tab=lessons&lessonEnded=1`);
+    }
+
     return lesson;
-  } catch {
+  } catch (err: any) {
+    if (err instanceof Response && err.status >= 300 && err.status < 400) throw err;
     throw redirect('/not-found');
   }
 };

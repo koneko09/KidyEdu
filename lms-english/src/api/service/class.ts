@@ -57,4 +57,16 @@ export const classService = {
       classRoleId,
     });
   },
+
+  /** Ảnh đại diện lớp (MinIO) — chỉ chủ lớp */
+  updateAvatar(classId: string, file: File) {
+    const fd = new FormData();
+    fd.append('avatarFile', file);
+    // Không set Content-Type thủ công — axios/browser phải gửi kèm boundary multipart/form-data
+    return axiosClient.put(`${ENDPOINTS.API_CLASS}/${classId}/avatar`, fd);
+  },
+
+  removeAvatar(classId: string) {
+    return axiosClient.delete(`${ENDPOINTS.API_CLASS}/${classId}/avatar`);
+  },
 };
